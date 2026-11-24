@@ -9,8 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Monorepo workspace configuration (`pnpm-workspace.yaml`, `package.json`, and `turbo.json`).
+- Package structure:
+  - `packages/config`: Shared TypeScript compiler configurations.
+  - `packages/shared`: Shared domain models, enums (job statuses, video sources, social platforms), and interfaces.
+  - `apps/web`: Next.js web dashboard application foundation.
+  - `apps/api`: Core API service foundation.
+  - `services/worker`: Asynchronous video processing worker foundation.
+
 ### Planned
-- Monorepo workspace initialization using `pnpm` and `Turborepo`.
+- Dependency installation and lockfile generation.
 - Next.js Web Dashboard foundation.
 - Asynchronous video processing worker with FFmpeg.
 - AI transcription and viral hook identification pipelines.

@@ -28,11 +28,12 @@ This roadmap tracks the development milestones, technical deliverables, and feat
 - [x] Document versioning strategy (SemVer 2.0.0).
 
 ### Phase 1: Project Scaffolding & Monorepo Architecture
-- [ ] Initialize monorepo structure (pnpm workspaces / Turborepo).
-- [ ] Setup base Next.js application (`apps/web`).
-- [ ] Setup API service (`apps/api`) and worker service (`services/worker`).
-- [ ] Establish shared package for common types and validation schemas (`packages/shared`).
-- [ ] Configure ESLint, Prettier, and TypeScript base configs (`packages/config`).
+- [x] Initialize monorepo structure (pnpm workspaces / Turborepo).
+- [x] Setup base Next.js application (`apps/web`).
+- [x] Setup API service (`apps/api`) and worker service (`services/worker`).
+- [x] Establish shared package for common types and validation schemas (`packages/shared`).
+- [x] Configure TypeScript base configs (`packages/config`).
+- [ ] Install dependencies and verify workspace build/type-check.
 - [ ] Set up database schema migrations (PostgreSQL / Supabase with Prisma or Drizzle ORM).
 
 ### Phase 2: Video Ingestion & Audio Pipeline
