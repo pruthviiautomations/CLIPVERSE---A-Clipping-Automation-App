@@ -1,0 +1,22 @@
+{
+  "name": "@clipverse/worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CLIPVERSE Video Processing & AI Clipping Worker",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clipverse/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@clipverse/config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
