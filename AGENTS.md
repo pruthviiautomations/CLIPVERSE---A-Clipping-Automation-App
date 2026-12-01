@@ -114,6 +114,7 @@ Documentation is a first-class deliverable. Whenever code, APIs, architecture, o
 - `docs/ARCHITECTURE.md`: Technical design, system components, data flow, and pipeline specs.
 - `docs/DEVELOPMENT.md`: Local setup guide, scripts, environment setup, and debugging.
 - `docs/ROADMAP.md`: Milestones, priority queue, and progress tracking.
+- `docs/SESSION_HANDOVER.md`: Session continuity state, last completed milestone, current task, modified files, test results, known errors, and exact next steps.
 - `CHANGELOG.md`: Chronological record of additions, fixes, and breaking changes.
 - `.env.example`: Keep environment variable examples up to date whenever new config keys are added.
 
@@ -148,3 +149,30 @@ flowchart TD
 - Never install global or system-level packages without explicit user permission.
 - Package manager of choice for Node.js projects is **pnpm**.
 - Ask for confirmation before onboarding paid APIs, external cloud infrastructure, or billing-tied services.
+
+---
+
+## 10. SESSION HANDOVER PROTOCOL
+
+### At the end of every development session:
+
+1. Commit all validated, logically complete changes.
+2. Push commits to GitHub when safe.
+3. Update `CHANGELOG.md`.
+4. Update `docs/ROADMAP.md`.
+5. Update `docs/SESSION_HANDOVER.md` with:
+   - Last completed milestone.
+   - Current development task.
+   - Files modified.
+   - Tests performed and results.
+   - Known errors.
+   - Exact next steps.
+6. Never claim unfinished work is complete.
+
+### At the beginning of every new session:
+
+1. Fetch GitHub changes.
+2. Compare local and remote files.
+3. Read `docs/SESSION_HANDOVER.md`.
+4. Preserve local uncommitted work.
+5. Resume from the documented next step.
