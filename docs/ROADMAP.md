@@ -1,76 +1,62 @@
-# CLIPVERSE — Development Roadmap
+# CLIPVERSE — Development Roadmap & Status Matrix
 
-This roadmap tracks the development milestones, technical deliverables, and feature rollout for **CLIPVERSE** — the AI-Powered Short-Form Content Automation Platform.
-
----
-
-## Milestone Status Overview
-
-- [x] **Phase 0: Repository Inception & Engineering Foundation**
-- [ ] **Phase 1: Project Scaffolding & Monorepo Architecture**
-- [ ] **Phase 2: Video Ingestion & Audio Transcription Pipeline**
-- [ ] **Phase 3: AI Highlight Detection & Viral Hook Extraction**
-- [ ] **Phase 4: Smart Video Cropping, Dynamic Captions & Video Rendering**
-- [ ] **Phase 5: Web Dashboard & Interactive Clip Reviewer**
-- [ ] **Phase 6: Multi-Platform Publishing Automation**
-- [ ] **Phase 7: Analytics, Performance Tracking & Smart Notifications**
+This roadmap tracks the milestones, technical deliverables, and honest verification status of **CLIPVERSE** — the 24/7 AI-Powered Autonomous Clipping & Social Media Publishing Platform.
 
 ---
 
-## Detailed Phase Breakdown
+## Status Legend
+- **Implemented (Static Validated)**: Code/migrations/workflows written and syntax-checked; awaiting cloud CI execution.
+- **Awaiting Credentials / Deployment**: Ready to run once owner provides Supabase / AI / OAuth / Signing secrets.
+- **Blocked by External Provider**: External provider API unavailable or unverified (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`).
+- **Not Yet Implemented**: Pending future phase.
 
-### Phase 0: Repository Inception & Engineering Foundation *(Current)*
-- [x] Configure repository governance (`AGENTS.md`, `.editorconfig`, `.gitignore`).
-- [x] Define contribution standards (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`).
-- [x] Set up GitHub issue templates and pull request templates.
-- [x] Establish architecture, development, and roadmap documentation (`docs/`).
-- [x] Configure environment variable template (`.env.example`) and changelog (`CHANGELOG.md`).
-- [x] Document versioning strategy (SemVer 2.0.0).
+---
 
-### Phase 1: Project Scaffolding & Monorepo Architecture
-- [x] Initialize monorepo structure (pnpm workspaces / Turborepo).
-- [x] Setup base Next.js application (`apps/web`).
-- [x] Setup API service (`apps/api`) and worker service (`services/worker`).
-- [x] Establish shared package for common types and validation schemas (`packages/shared`).
-- [x] Configure TypeScript base configs (`packages/config`).
-- [ ] Install dependencies and verify workspace build/type-check.
-- [ ] Set up database schema migrations (PostgreSQL / Supabase with Prisma or Drizzle ORM).
+## Phase Overview
 
-### Phase 2: Video Ingestion & Audio Pipeline
-- [ ] Implement secure video upload via presigned S3/R2 URLs.
-- [ ] Implement video URL ingestion (YouTube, Vimeo, direct HTTP stream).
-- [ ] Set up FFmpeg audio extractor worker service.
-- [ ] Integrate speech-to-text engine (OpenAI Whisper / Deepgram) with word-level timestamps.
-- [ ] Add speaker diarization to separate conversation participants.
+| Phase | Milestone | Status |
+| --- | --- | --- |
+| Phase 0 | Repository Governance, `AGENTS.md` & Session Handover Protocol | Implemented |
+| Phase 1 | Monorepo Scaffolding (`pnpm` + `Turborepo` + `packages/shared`) | Implemented |
+| Phase 2 | Android-Compatible React + Vite + Capacitor App (14 Screens + Connections Manager) | Implemented (Awaiting Cloud Build) |
+| Phase 3 | Supabase PostgreSQL Schema, Auth, Storage & Edge Functions | Implemented (Awaiting Supabase Deployment) |
+| Phase 4 | Super Admin & Creator RBAC + PostgreSQL RLS + Audit Logs | Implemented (Awaiting Supabase Deployment) |
+| Phase 5 | Modular Clipping Engine Adapters (`Native`, `OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) | Implemented (External APIs Blocked/Unverified) |
+| Phase 6 | 24/7 Cloud Video Processing Worker, Discovery, Retries & `Dockerfile` | Implemented (Awaiting Cloud Worker Host) |
+| Phase 7 | Social Publishing Adapters (`YouTube Shorts`, `TikTok`, `Instagram Reels`, `Facebook Reels`) | Implemented (Awaiting OAuth App Approvals) |
+| Phase 8 | Analytics Views, Notifications Center & FCM Push Integration | Implemented (Awaiting Live Data & FCM) |
+| Phase 9 | GitHub Actions CI, Debug APK & Signed Release APK Workflows | Implemented (Awaiting GitHub Push & Runner Execution) |
+| Phase 10 | Live Cloud Testing, Gradle APK Verification & GitHub Release Delivery | Not Yet Executed |
 
-### Phase 3: AI Highlight Detection & Hook Scoring
-- [ ] Develop transcript chunking and summarization pipeline.
-- [ ] Implement LLM prompt engine to detect engaging moments and viral hooks.
-- [ ] Score candidate segments by virality, emotional tone, and narrative completeness.
-- [ ] Generate catchy short titles, relevant hashtags, and description copy per clip candidate.
+---
 
-### Phase 4: Smart Video Editing & Rendering Engine
-- [ ] Implement active speaker / face tracking with dynamic 9:16 reframe cropping.
-- [ ] Add support for split-screen layouts (speaker + listener or gameplay + speaker).
-- [ ] Build automated animated caption generator (karaoke-style dynamic subtitles).
-- [ ] Render finalized short-form MP4 clips via FFmpeg hardware acceleration.
-- [ ] Generate attractive thumbnail images for each short.
+## Detailed Deliverable Matrix
 
-### Phase 5: Web Dashboard & Clip Studio
-- [ ] Build responsive, mobile-first dashboard with dark mode UI.
-- [ ] Implement clip review studio with timeline playback and subtitle editor.
-- [ ] Allow manual adjustments to crop window and caption styles.
-- [ ] Provide project status monitors and live processing progress indicators.
+### 1. Repository & Governance
+- [x] `AGENTS.md` (including Section 10: Session Handover Protocol)
+- [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.editorconfig`, `.gitignore`
+- [x] `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/PHONE_SETUP.md`, `docs/SESSION_HANDOVER.md`, `CHANGELOG.md`
 
-### Phase 6: Multi-Platform Publishing Automation
-- [ ] Integrate YouTube Data API v3 for YouTube Shorts publishing.
-- [ ] Integrate Instagram Graph API for Instagram Reels publishing.
-- [ ] Integrate TikTok Content Posting API.
-- [ ] Integrate Facebook Reels API.
-- [ ] Build 24/7 automated publishing scheduler with recurring queue.
+### 2. Android Mobile Control Center (`apps/web`)
+- [x] Dark theme UI (`#0A0A0F` / `#12121A`), responsive mobile-first navigation (`AppShell.tsx`)
+- [x] All 13 primary screens + Setup & Login + AI-Assisted Connections Manager (`ConnectionsPage.tsx`)
+- [x] Capacitor 7 config (`capacitor.config.json`) + native StatusBar, Network offline banner, Push Registration (`src/lib/capacitor.ts`)
+- [ ] Cloud Vite build + Capacitor sync + Gradle APK artifact verification (runs in GitHub Actions)
 
-### Phase 7: Analytics, Optimization & Notifications
-- [ ] Implement background analytics aggregator for view counts, likes, and watch time.
-- [ ] Build performance dashboard comparing clip performance across platforms.
-- [ ] Implement smart email and push notifications for viral milestones and publishing alerts.
-- [ ] Add AI feedback loop: refine clip selection based on historical performance metrics.
+### 3. Backend & Security (`supabase/`)
+- [x] `0001_initial_schema.sql`: 16 tables, first-admin trigger, role-escalation guard, RLS policies, private storage bucket
+- [x] `supabase/config.toml`: Public signups disabled (invite-only)
+- [x] Edge Functions: `invite-user`, `manage-secrets` (AES-256-GCM vault + connection tester), `oauth-connect`
+- [ ] Apply migration & deploy Edge Functions to live Supabase project (awaiting owner Supabase credentials)
+
+### 4. Cloud Video Worker (`services/worker`)
+- [x] `NativeClippingEngine`: FFmpeg audio extraction, Whisper transcription, GPT-4o highlight detection, 9:16 crop, loudnorm audio, SRT captions, watermark, thumbnail, SHA-256 deduplication
+- [x] External engine adapters (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`): registered with honest `manual_only` / `unverified` guardrails
+- [x] Publishers: `YouTubeShortsPublisher`, `TikTokPublisher`, `InstagramReelsPublisher`, `FacebookReelsPublisher`
+- [x] 24/7 loop: atomic job locking, stale lock recovery, retry backoff, YouTube RSS discovery, `/health` HTTP endpoint, `Dockerfile`
+- [x] Automated unit tests (`services/worker/src/__tests__/worker.test.ts`)
+- [ ] Execute Vitest suite & TypeScript build in GitHub Actions CI (blocked locally by 1.5 GB Termux disk space limit)
+
+### 5. GitHub CI/CD & APK Releases (`.github/workflows/`)
+- [x] `ci.yml`, `android-debug.yml`, `android-release.yml`
+- [ ] Push commits to GitHub and execute workflows to generate downloadable `.apk` releases (awaiting GitHub credentials/repo setup)

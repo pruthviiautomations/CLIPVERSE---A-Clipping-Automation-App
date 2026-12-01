@@ -6,38 +6,45 @@
 ---
 
 ## Last Updated
-- **Date**: 2026-12-01T19:08+05:30
-- **Active Branch**: `develop` (active feature branch: `feature/worker-pipeline`)
+- **Date**: 2026-12-01T19:24+05:30
+- **Active Branch**: `develop` (all feature branches cleanly merged into `develop`)
 
 ## Last Completed Milestone
-- **Phase 3 & Phase 4 (Supabase Backend, RBAC & Edge Functions)** merged into `develop`:
-  - `supabase/migrations/0001_initial_schema.sql`: Full PostgreSQL schema, first-admin initialization trigger, role escalation protection, Row Level Security (RLS), encrypted credentials vault table, and private media storage bucket.
-  - `supabase/config.toml`: Public signup disabled (invite-only auth).
-  - `supabase/functions/`: `invite-user`, `manage-secrets`, `oauth-connect`, plus shared auth & AES-256-GCM crypto helpers.
-- **Phase 2 (React + Vite + Capacitor Android App)** merged into `develop`:
-  - 14-screen dark mobile dashboard (`apps/web/src/pages/`) including the AI-assisted `ConnectionsPage`.
-  - Capacitor configuration (`apps/web/capacitor.config.json`) & native network/status-bar/push helpers (`apps/web/src/lib/capacitor.ts`).
+- **Added Permanent Session Handover Protocol**: Added Section 10 to `AGENTS.md` and created `docs/SESSION_HANDOVER.md`.
+- **Phase 2 (Android-Compatible Frontend)**: Built complete 14-screen dark dashboard (`apps/web`), Capacitor 7 config, native status-bar/network/push helpers, and AI-assisted Connection Manager (`ConnectionsPage.tsx`).
+- **Phase 3 & 4 (Supabase Backend & RBAC)**: Built `supabase/migrations/0001_initial_schema.sql`, `supabase/config.toml`, and Edge Functions (`invite-user`, `manage-secrets`, `oauth-connect`).
+- **Phase 5–8 (24/7 Cloud Worker & Publishers)**: Built modular clipping engines (`NativeClippingEngine` + honest external adapters), official publishing adapters (`YouTubeShortsPublisher`, `TikTokPublisher`, `InstagramReelsPublisher`, `FacebookReelsPublisher`), YouTube RSS discovery sweep, FCM push dispatcher, `/health` HTTP server, `Dockerfile`, and Vitest unit tests (`services/worker/src/__tests__/worker.test.ts`).
+- **Phase 9 (GitHub Actions APK CI/CD)**: Created `.github/workflows/ci.yml`, `.github/workflows/android-debug.yml`, `.github/workflows/android-release.yml`, and `docs/PHONE_SETUP.md`.
 
 ## Current Development Task
-- **Phase 5–8 (`feature/worker-pipeline`)**: Completing the 24/7 cloud worker (`services/worker`), social publishing adapters, automation loop, and unit tests.
-- **Phase 9**: Creating GitHub Actions CI/CD & Android APK build workflows (`.github/workflows/ci.yml`, `android-debug.yml`, `android-release.yml`).
+- **Phase 10 (Cloud Execution, GitHub Push & APK Delivery)**: Repository code, workflows, migrations, worker, and tests are ready locally on `develop`. Waiting for GitHub remote authentication / private `clipverse` repository linkage and Supabase/signing credentials to trigger cloud CI and APK release builds.
 
-## Files Modified (Current Session)
-- `AGENTS.md`: Added Section 10 (`SESSION HANDOVER PROTOCOL`) and updated Section 7.
-- `docs/SESSION_HANDOVER.md`: Created session handover tracking file.
+## Files Modified (Latest Session)
+- `AGENTS.md` (added Section 10 Session Handover Protocol & updated Section 7)
+- `.gitignore` (added `*.apk`, `*.aab`, `*.keystore`, `*.jks`, `apps/web/android/`)
+- `.github/workflows/ci.yml`, `.github/workflows/android-debug.yml`, `.github/workflows/android-release.yml`
+- `apps/web/**` (React + Vite + Tailwind + Capacitor app & 14 screens)
+- `supabase/config.toml`, `supabase/migrations/0001_initial_schema.sql`, `supabase/functions/**`
+- `services/worker/**` (engines, pipeline, publishers, services, Dockerfile, unit tests)
+- `docs/PHONE_SETUP.md`, `docs/ROADMAP.md`, `docs/SESSION_HANDOVER.md`, `CHANGELOG.md`
 
 ## Tests Performed and Results
-- Local `pnpm install` was previously blocked on Termux internal storage (`/data` at ~1.5 GB free; failed earlier with `ENOSPC`).
-- Static verification of relative imports in `apps/web/src/` passed.
-- TypeScript compilation, linting, unit tests, and Android Gradle builds are configured to execute via GitHub Actions cloud runners.
+- **JSON Configuration Validation**: Parsed all 14 `package.json`, `turbo.json`, `tsconfig*.json`, and `capacitor.config.json` files via Node.js — **PASSED (14/14)**.
+- **Secret Scan**: Checked `apps/`, `services/`, `packages/`, `supabase/`, `.github/` via regex grep — **PASSED (0 hardcoded secrets; only UI placeholder strings in `ConnectionsPage.tsx`)**.
+- **Relative Import Verification**: Checked relative imports in `apps/web/src/` — **PASSED**.
+- **Not Executed Locally (Environment Limitation)**: `pnpm install`, `tsc --noEmit`, `vite build`, `vitest run`, and Gradle Android APK compilation could NOT run locally on Termux because the `/data` partition has only ~1.5 GB free space (`ENOSPC` occurred during earlier `pnpm install` attempt). These checks are configured in `.github/workflows/ci.yml` and `android-debug.yml` to run on GitHub Actions Ubuntu runners.
 
 ## Known Errors / Blockers
-- **Device Storage Constraint**: Local Termux `/data` partition has ~1.5 GB free, insufficient for installing `node_modules` + Android SDK + Gradle locally. Cloud builds via GitHub Actions are required for APK generation.
-- **GitHub Remote Push / Repo Creation**: Local repository currently points to `https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App`, and git HTTPS credentials / GitHub CLI (`gh`) are not authenticated in this shell.
+1. **GitHub Authentication / Remote Repository**:
+   - Local git remote `origin` currently points to `https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App`.
+   - `gh` CLI is not installed and HTTPS credentials are not cached in this shell, so creating the new private `clipverse` repo and pushing commits to GitHub could not execute autonomously.
+2. **External Provider APIs**:
+   - `OpenShorts`, `ClipSDK`, `Cutawan`, and `SupoClip` lack verified public automation REST APIs and are honestly marked `manual_only` / `unverified` in the adapter registry.
+3. **Device Disk Space**:
+   - Termux `/data` partition has ~1.5 GB free; local `node_modules` + Android SDK + Gradle builds must execute in GitHub Actions cloud runners.
 
 ## Exact Next Steps
-1. Resume `feature/worker-pipeline`, restore stashed engine/FFmpeg/AI files, commit Milestone A.
-2. Implement `services/worker/src/publishers/` (YouTube Shorts, TikTok, Instagram Reels, Facebook Reels) and commit.
-3. Implement `services/worker/src/services/` (discovery, notifications, analytics, worker loop, health check, `Dockerfile`) and unit tests, commit, and merge into `develop`.
-4. Create `.github/workflows/ci.yml`, `android-debug.yml`, and `android-release.yml`, commit, and merge into `develop`.
-5. Update `CHANGELOG.md`, `docs/ROADMAP.md`, and `docs/SESSION_HANDOVER.md` at session end.
+1. Authenticate GitHub (add PAT / SSH key or connect private `clipverse` remote) and push `develop` and `main` branches to GitHub.
+2. Run GitHub Actions `ci.yml` and `android-debug.yml` to verify TypeScript, Vitest tests, Vite build, Capacitor sync, and download `clipverse-debug.apk` from GitHub Releases.
+3. Create Supabase project, apply `supabase/migrations/0001_initial_schema.sql`, deploy Edge Functions (`invite-user`, `manage-secrets`, `oauth-connect`), and set `ENCRYPTION_KEY`.
+4. Deploy `services/worker/Dockerfile` to Railway/Fly.io/VPS for 24/7 cloud processing, then configure API keys inside the app's **Connections** screen.

@@ -10,20 +10,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Monorepo workspace configuration (`pnpm-workspace.yaml`, `package.json`, and `turbo.json`).
-- Package structure:
-  - `packages/config`: Shared TypeScript compiler configurations.
-  - `packages/shared`: Shared domain models, enums (job statuses, video sources, social platforms), and interfaces.
-  - `apps/web`: Next.js web dashboard application foundation.
-  - `apps/api`: Core API service foundation.
-  - `services/worker`: Asynchronous video processing worker foundation.
+- **Engineering Governance**:
+  - Added permanent Section 10 (`SESSION HANDOVER PROTOCOL`) to `AGENTS.md` and created `docs/SESSION_HANDOVER.md`.
+  - Added `docs/PHONE_SETUP.md` covering Supabase setup, GitHub Actions APK builds, 24/7 worker deployment, and cost breakdown.
+- **Monorepo & Shared Packages**:
+  - `pnpm-workspace.yaml`, `package.json`, `turbo.json`, `packages/config`, `packages/shared`.
+- **Android-Ready Frontend (`apps/web`)**:
+  - Switched `apps/web` to React + Vite + Tailwind CSS + Capacitor 7 (`app.clipverse.android`) for native Android APK builds.
+  - Built complete dark-themed 14-page mobile dashboard (Overview, Discover, Sources, Clipping Jobs, Clips Library, Publishing, Social Accounts, Analytics, AI Intelligence, Clipping Engines, Notifications, Connections, Settings, User Management) plus Setup and Login screens.
+  - Built AI-assisted API & Database Connection Manager (`ConnectionsPage.tsx`) with masked credential previews, connection tests, and interactive setup guides.
+  - Added Capacitor StatusBar, Network offline detection, and Push Notification token registration (`src/lib/capacitor.ts`).
+- **Supabase Database, RBAC & Edge Functions (`supabase/`)**:
+  - `0001_initial_schema.sql`: Complete schema, first-admin initialization trigger, role escalation prevention, RLS policies, private `clipverse-media` storage bucket, and backend-only `service_credentials` vault table.
+  - `supabase/config.toml`: Disabled public signups (invite-only auth).
+  - Edge Functions: `invite-user`, `manage-secrets` (AES-256-GCM encrypted vault + live endpoint validation), `oauth-connect`.
+- **24/7 Cloud Worker & Adapters (`services/worker`)**:
+  - Modular clipping engine adapter contract + `NativeClippingEngine` (FFmpeg 9:16 reframe, audio normalization, Whisper transcription, GPT-4o highlight scoring, SRT burn-in, SHA-256 deduplication) + honest external placeholders (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`).
+  - Official social publishing adapters (`YouTubeShortsPublisher`, `TikTokPublisher`, `InstagramReelsPublisher`, `FacebookReelsPublisher`).
+  - Autonomous worker loop with atomic job locking, stale lock recovery, retries, YouTube RSS discovery sweep, FCM push dispatcher, `/health` HTTP server, `Dockerfile`, and Vitest unit tests (`src/__tests__/worker.test.ts`).
+- **GitHub Actions CI/CD (`.github/workflows/`)**:
+  - `ci.yml`, `android-debug.yml`, and `android-release.yml` for cloud TypeScript checks, worker unit tests, and Android Debug/Release APK compilation and GitHub Releases publishing.
 
-### Planned
-- Dependency installation and lockfile generation.
-- Next.js Web Dashboard foundation.
-- Asynchronous video processing worker with FFmpeg.
-- AI transcription and viral hook identification pipelines.
-- Multi-platform social publishing integrations.
+### Pending Execution / External Credentials
+- Cloud CI run, Gradle APK artifact generation, and GitHub push (pending GitHub repository/credentials setup).
+- Live Supabase deployment & OAuth app approvals (YouTube, TikTok, Meta).
 
 ---
 
