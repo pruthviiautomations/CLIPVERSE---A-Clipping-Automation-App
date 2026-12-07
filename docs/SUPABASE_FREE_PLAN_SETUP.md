@@ -166,6 +166,10 @@ worry about — but do not store base64 videos in `clips.storage_url`.
 
 ## 7. Email confirmation — the one thing that will block public signup
 
+`supabase/config.toml` in this repository defaults to **Option A** below, so a
+fresh deployment accepts signups without any SMTP setup. Switch to Option B when
+you have a sending domain.
+
 Supabase's **built-in** email sender is rate limited (a couple of messages per
 hour) and is meant for testing, not for real users. With **Confirm email** on
 (the default), people who register will simply never receive the link.
