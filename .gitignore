@@ -111,3 +111,6 @@ Thumbs.db
 !.vscode/settings.json
 *.swp
 *~
+
+# Local demo-video inspection output
+.demo-check/

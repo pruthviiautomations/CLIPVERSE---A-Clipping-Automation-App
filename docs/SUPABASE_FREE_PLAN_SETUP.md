@@ -109,6 +109,9 @@ Newer projects label these **publishable** (`sb_publishable_…`) and **secret**
 (`sb_secret_…`); older ones say **anon** and **service_role**. Either pair works
 with the client used here.
 
+Not sure where they are? Watch the [23-second walkthrough](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/clipverse-setup-assistant.mp4)
+or ask the in-app Setup Assistant: *"where do i find my supabase anon key"*.
+
 ---
 
 ## 5. Edge Functions and their secrets
@@ -251,6 +254,8 @@ save. Stored on the device only.
 **In the build (recommended):** GitHub → **Settings → Secrets and variables →
 Actions** → add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`, then run
 **Build Android Debug APK**. Every install is configured out of the box.
+The older names `SUPABASE_URL` / `SUPABASE_ANON_KEY` are still honoured, so
+either pair works — you do not need both.
 
 ---
 
