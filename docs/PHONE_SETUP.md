@@ -7,12 +7,16 @@ This guide is designed so you can set up, deploy, and operate **CLIPVERSE** comp
 ## 1. Create Your Free Cloud Backend (Supabase)
 
 1. Open [supabase.com](https://supabase.com) in your mobile browser and create a new project named `clipverse`.
-2. In **Authentication → Providers → Email**, disable **Allow new users to sign up** so CLIPVERSE stays strictly invite-only.
-3. Open **SQL Editor → New Query**, paste the contents of `supabase/migrations/0001_initial_schema.sql`, and run it.
-4. Create your first Super Admin user in **Authentication → Users → Add User** (the database trigger automatically grants `super_admin` to the very first user).
-5. Deploy the Edge Functions (`invite-user`, `manage-secrets`, `oauth-connect`) and set Edge Function Secrets:
+2. Open **SQL Editor → New Query**, paste the contents of `supabase/migrations/0001_initial_schema.sql`, and run it.
+3. New query: paste `supabase/migrations/0002_public_access_and_admin_controls.sql` and run it. **Required** — it adds public-signup safety, account revocation and the usage reports.
+4. Create your first account. In a fresh project the **first user automatically becomes Super Admin, exactly once** (all later users are Creators).
+5. **Public availability**: in **Authentication → Providers → Email**, turn ON **Allow new users to sign up**. Anyone can now register as a Creator from the app's **Create Account** tab. Leave it OFF for an invite-only deployment.
+6. Deploy the Edge Functions and set their secrets:
+   - `supabase functions deploy invite-user manage-secrets oauth-connect admin-user-actions`
    - `ENCRYPTION_KEY`: a random 32+ character string (used to encrypt saved API keys in `service_credentials`).
    - `SUPABASE_SERVICE_ROLE_KEY`: automatically available inside Supabase Edge Functions.
+
+> **Security note**: role assignment is done server-side only. The signup trigger ignores any `role` value supplied by the client, so nobody can self-promote to Super Admin by crafting the signup request. The first-admin promotion is a one-shot marker in `platform_settings`, so deleting users cannot re-arm it.
 
 ---
 

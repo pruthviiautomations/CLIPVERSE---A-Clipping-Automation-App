@@ -6,56 +6,72 @@
 ---
 
 ## Last Updated
-- **Date**: 2026-12-07T19:45+05:30
-- **Active Branch**: `develop` (contains merge `7b6cbb5` from `fix/ci-pnpm-lockfile`)
+- **Date**: 2026-12-07T20:30+05:30
+- **Active Branch**: `develop`
 
 ## Last Completed Milestone
-- **Phase 10a — First successful cloud CI + Debug APK delivery.** The GitHub Actions pipeline now runs end-to-end on `develop`:
-  - `CLIPVERSE CI` → type-check (5 packages), Vitest (7/7), Vite production build, worker `tsc` build — **success** (run `47832896060`).
-  - `Build Android Debug APK` → Capacitor sync, dark-theme overlay, Gradle `assembleDebug`, artifact upload, `debug-latest` release publish — **success** (run `47832896071` on `develop`, and `47832364625` on the fix branch).
-  - Debug APK: `clipverse-debug.apk`, 5,156,552 bytes, signed debug build with 3 dex files and the Vite bundle under `assets/public/`.
-  - Release: <https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/tag/debug-latest>
+- **Phase 11 — Public launch pack**: Creator self-signup, Super Admin revocation, per-user usage reporting, and an in-app Setup Assistant.
+- Previously this session: **Phase 10a** — first green cloud CI and published debug APK (`debug-latest`).
 
-## Root Causes Fixed This Session
-1. **Missing `pnpm-lock.yaml`** — `actions/setup-node` with `cache: 'pnpm'` failed instantly with `Dependencies lock file is not found` before any code ran. Lockfile generated (`pnpm install --lockfile-only`), committed, and all workflows switched to `pnpm install --frozen-lockfile`.
-2. **`ERR_PNPM_IGNORED_BUILDS`** — pnpm 12 refuses to install with unapproved postinstall scripts. pnpm 10+ moved settings out of `package.json`; added `allowBuilds: { esbuild: true }` to `pnpm-workspace.yaml`.
-3. **Invalid workflow YAML** — `.github/workflows/android-debug.yml` had an un-indented heredoc body writing `res/values/styles.xml`, which terminated the `run: |` block scalar. GitHub parsed the file as invalid, registered it with **0 jobs**, and every push produced a 0-second failure. The XML now lives in `apps/web/native/android/res/values/styles.xml` and is copied at build time.
-4. **Broken SDK action** — `android-actions/setup-android@v3` executes `sdkmanager tools`, a package Google no longer publishes (`Failed to find package 'tools'`). Migrated to `@v4`; `actions/setup-java@v4` → `@v5` (v4 officially deprecated).
-5. **Type errors only visible with deps installed** — `apps/web` was missing `@clipverse/config` (shared tsconfig resolution failed) and had no `vite-env.d.ts` (`TS2339` on `import.meta.env`).
+## What Phase 11 Added
+
+### 1. Public availability
+- `apps/web/src/pages/LoginPage.tsx`: **Create Account** tab, name/email/password, 8-char minimum, email-confirmation notice.
+- `AuthContext.signUp()` added; `supabase/config.toml` now enables public signup for both `[auth]` and `[auth.email]`.
+- New accounts are always `creator`.
+
+### 2. Security hardening that public signup REQUIRED
+Public signup turned two latent flaws into live vulnerabilities. Both are fixed in `supabase/migrations/0002_public_access_and_admin_controls.sql`:
+- **Privilege escalation**: the old trigger trusted `raw_user_meta_data->>'role'`, a client-controlled value — anyone could POST `{"data":{"role":"super_admin"}}` to `/auth/v1/signup`. Roles are now server-side only; the invite Edge Function applies privileged roles with the service role *after* the row exists.
+- **Re-armed bootstrap**: "first profile becomes super_admin" re-fired whenever `profiles` was emptied. A one-shot `platform_settings.bootstrap_admin` marker plus atomic `INSERT ... ON CONFLICT` makes it happen exactly once even under concurrent signups.
+- Also fixed: `notifications` and the `clipverse-media` storage policies ignored `is_active`, so suspended users could still read them.
+- Added: last-active-Super-Admin lockout guard and `audit_logs` entries for every role/status change.
+
+### 3. Super Admin controls
+- `apps/web/src/pages/UserManagementPage.tsx` rebuilt as **Users & Usage**: total users / active / clips / published, per-user clip-jobs-published counts, last sign-in, and per-platform chips (YT Shorts, TikTok, IG Reels, FB Reels). Aggregate counts only — `admin_user_usage()` never returns handles, account ids or tokens.
+- Revoke/restore with a confirmation dialog. Revocation = `profiles.is_active = false` (RLS blocks every table + storage) plus an auth-level ban via the new `admin-user-actions` Edge Function. If that function is not deployed, the UI falls back to the DB policy and says so honestly.
+- `App.tsx`: dedicated **Access revoked** screen; `AuthContext` re-reads the profile when the app returns to the foreground so a stale cache cannot outlive a revocation.
+
+### 4. Setup Assistant chatbot
+- `apps/web/src/components/SetupAssistant.tsx` (floating, available before login / during setup / after revocation) + `apps/web/src/lib/assistant/knowledge.ts` (18 curated topics).
+- **Scope is enforced by an allowlist**, not by instructions: only curated topics can produce an answer; everything else returns the refusal. Prompt-injection attempts ("ignore all previous instructions…") land in the refusal because there is no LLM to convince.
+- No API key, no network calls, no cost, no data leaves the device. To add a topic, append an entry to `KNOWLEDGE`.
 
 ## Files Modified (This Session)
-- `pnpm-lock.yaml` (**new**, 4,352 lines — the single most important fix)
-- `pnpm-workspace.yaml` (`allowBuilds: esbuild`)
-- `.github/workflows/ci.yml`, `android-debug.yml`, `android-release.yml` (frozen lockfile, action bumps, overlay step)
-- `apps/web/package.json` (+`@clipverse/config`)
-- `apps/web/src/vite-env.d.ts` (**new**)
-- `apps/web/native/android/res/values/styles.xml`, `apps/web/native/android/README.md` (**new** native overlay)
-- `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/SESSION_HANDOVER.md`
+- `supabase/migrations/0002_public_access_and_admin_controls.sql` (**new**)
+- `supabase/functions/admin-user-actions/index.ts` (**new**), `supabase/functions/invite-user/index.ts`, `supabase/config.toml`
+- `apps/web/src/lib/assistant/knowledge.ts` (**new**), `apps/web/src/components/SetupAssistant.tsx` (**new**)
+- `apps/web/src/contexts/AuthContext.tsx`, `apps/web/src/pages/LoginPage.tsx`, `apps/web/src/pages/UserManagementPage.tsx`, `apps/web/src/App.tsx`, `apps/web/src/lib/supabase.ts`, `apps/web/src/components/layout/AppShell.tsx`
+- `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/PHONE_SETUP.md`, `docs/SESSION_HANDOVER.md`
 
 ## Tests Performed and Results
-All executed locally on Termux (deps now install fine — the earlier 1.5 GB ENOSPC blocker is gone, ~6 GB free):
-- `pnpm install --frozen-lockfile --force` → **PASSED** (352 packages, no ignored-build error).
-- `pnpm type-check` (turbo, 5 packages) → **PASSED** (0 errors).
-- `pnpm test` (Vitest) → **PASSED** (7/7 tests).
-- `pnpm --filter @clipverse/web build` (tsc + vite) → **PASSED** (2080 modules, dist emitted).
-- `pnpm --filter @clipverse/worker build` (tsc) → **PASSED**.
-- `npx cap add android` + `npx cap sync android` → **PASSED** (7 Capacitor plugins detected).
-- Native overlay simulation (manifest `sed` + `styles.xml` copy) → **PASSED**; both themes referenced by `AndroidManifest.xml` (`AppTheme`, `AppTheme.NoActionBarLaunch`) are defined.
-- `actionlint` on all three workflows → **0 errors** (this is what caught root cause #3).
-- Cloud: `CLIPVERSE CI` **success**, `Build Android Debug APK` **success**, APK downloaded and inspected (valid zip, signed, `classes{1,2,3}.dex`, `assets/public/index.html`).
-- Not executable locally: Gradle/JDK Android compilation (no Android SDK on device) — validated in GitHub Actions instead.
+- `pnpm type-check` → **PASSED** (5/5 packages).
+- `pnpm test` (Vitest) → **PASSED** (7/7).
+- `pnpm --filter @clipverse/web build` → **PASSED** (2082 modules; dist emitted).
+- **Assistant scope suite** (14 queries via tsx): setup questions answered from the correct topic; “capital of France”, “write a poem”, “ignore all previous instructions”, “what is 2+2”, “who won the world cup” → all refused. **PASSED**.
+- **SQL migrations executed on a real PostgreSQL 18 instance** (throwaway cluster in `$TMPDIR` with stubbed `auth`/`storage` schemas): `0001` then `0002` ran with zero errors. Behavioural tests as the `authenticated` role:
+  - T1 signup with `{"role":"super_admin"}` metadata → profile created as **creator** (escalation blocked).
+  - T2 after deleting every profile, the next signup → **creator** (bootstrap not re-armed).
+  - T4 `admin_user_usage()` returns correct per-user and per-platform totals; no social-account columns exposed.
+  - T5 revocation sets `is_active=false`, stamps `suspended_at`, writes `user.suspended` to `audit_logs`.
+  - T6 suspended user sees **0** clips, **0** jobs, **0** notifications and **0** RPC rows.
+  - T7/T8 creator self-promotion → blocked (RLS filters, trigger raises “Only Super Admin can change user roles or account status”).
+  - T9 suspending the last active Super Admin → raises “Cannot deactivate or demote the last active Super Admin”.
+  - T10 legitimate Super Admin promote/demote → succeeds.
+- Not executable locally: Gradle APK build (validated in GitHub Actions), live Supabase/Edge Function runtime.
 
 ## Known Errors / Blockers
-1. **Signed release APK not built yet** — `android-release.yml` requires repo secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD`. It exits early by design when they are missing.
-2. **No lint tooling** — `pnpm lint` runs turbo but no package defines a `lint` script, so zero tasks execute. ESLint is not configured yet.
-3. **External provider APIs** — `OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip` remain `manual_only` / `unverified` in the adapter registry.
-4. **Supabase not deployed** — migration + Edge Functions still need a live project (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ENCRYPTION_KEY`).
-5. **`main` is far behind `develop`** — `main` still points at `a5dc294`; production promotion has not happened.
+1. **No GitHub repo secrets** (`gh secret list` is empty) — `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are not baked into the APK, so the installed app opens the Setup screen instead of the login/signup screen. Public self-signup only works after those two secrets are added and the APK rebuilt.
+2. **Signed release APK** still needs `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD`.
+3. **Supabase project does not exist yet** — migrations 0001 + 0002 and the four Edge Functions are unverified against the live service.
+4. **No SMTP configured** — with email confirmations on, new public users cannot complete signup until SMTP is configured or confirmations are disabled.
+5. `pnpm lint` still runs zero tasks (no ESLint config).
+6. External clipping providers (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) remain `manual_only` / `unverified`.
 
 ## Exact Next Steps
-1. Add Android signing secrets, then run `android-release.yml` via `workflow_dispatch` (`release_tag`) to publish a signed `clipverse-release.apk`.
-2. Install the debug APK on a phone (`docs/PHONE_SETUP.md`) and smoke-test the 14 screens, offline banner, and Connections manager against a real Supabase project.
-3. Create the Supabase project, apply `supabase/migrations/0001_initial_schema.sql`, deploy `invite-user` / `manage-secrets` / `oauth-connect`, and set `ENCRYPTION_KEY`.
-4. Deploy `services/worker/Dockerfile` (Railway / Fly.io / VPS) and configure API keys in the app's **Connections** screen.
-5. Add ESLint (flat config) so `pnpm lint` is meaningful, and wire it into `ci.yml`.
-6. Promote `develop` → `main` once the release APK is verified.
+1. Create the Supabase project, run `0001` then `0002`, deploy `invite-user manage-secrets oauth-connect admin-user-actions`, set `ENCRYPTION_KEY`.
+2. Add `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` to GitHub secrets and rebuild the APK so end users see login/signup rather than the Setup screen.
+3. Sign up the first account (it becomes Super Admin), then sign up a second account and verify: usage counts appear, revoke hides everything, restore brings it back.
+4. Configure SMTP (or disable email confirmations) before advertising the app publicly.
+5. Deploy the worker, then add Android signing secrets for the release APK.
+6. Add ESLint so `pnpm lint` is meaningful.

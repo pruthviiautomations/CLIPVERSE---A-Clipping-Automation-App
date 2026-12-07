@@ -26,7 +26,7 @@ const NAV_ITEMS = [
 ];
 
 const ADMIN_ITEMS = [
-  { path: '/users',  label: 'User Management', icon: Users },
+  { path: '/users',  label: 'Users & Usage', icon: Users },
 ];
 
 interface AppShellProps {

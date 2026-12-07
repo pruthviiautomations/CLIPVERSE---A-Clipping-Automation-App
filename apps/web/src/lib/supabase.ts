@@ -57,6 +57,8 @@ export type Database = {
           avatar_url: string | null;
           is_active: boolean;
           invited_by: string | null;
+          suspended_at: string | null;
+          suspended_reason: string | null;
           created_at: string;
           updated_at: string;
         };

@@ -10,15 +10,20 @@ max_rows = 1000
 [auth]
 enabled = true
 site_url = "https://clipverse.app"
-enable_signup = false
+# CLIPVERSE is publicly available: anyone may create a Creator account.
+# Privileged roles are assigned server-side only (see 0002 migration).
+enable_signup = true
 enable_manual_linking = false
 
 [auth.email]
-enable_signup = false
+enable_signup = true
 double_confirm_changes = true
 enable_confirmations = true
 
 [functions.invite-user]
+verify_jwt = true
+
+[functions.admin-user-actions]
 verify_jwt = true
 
 [functions.manage-secrets]

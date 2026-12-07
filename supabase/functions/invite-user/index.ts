@@ -34,6 +34,22 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // The signup trigger always provisions 'creator'. Privileged roles are only
+    // ever applied here, with the service role, after the profile exists.
+    if (data.user && role !== 'creator') {
+      const { error: roleError } = await adminClient
+        .from('profiles')
+        .update({ role })
+        .eq('id', data.user.id);
+
+      if (roleError) {
+        return new Response(JSON.stringify({ error: roleError.message }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     await adminClient.from('audit_logs').insert({
       actor_id: adminUser.id,
       action: 'user.invited',
