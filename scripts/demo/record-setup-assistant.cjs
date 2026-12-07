@@ -50,7 +50,9 @@ async function caption(page, text) {
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
-    recordVideo: { dir: OUT_DIR, size: { width: 720, height: 1600 } },
+    // Record at the viewport size; the workflow upscales to 720x1600 with
+    // ffmpeg. Passing a larger `size` here would pad instead of scale.
+    recordVideo: { dir: OUT_DIR },
   });
 
   const page = await context.newPage();
