@@ -58,6 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `.github/workflows/supabase-backup.yml` runs a weekly `pg_dump` and stores it as a 90-day artifact (replaces the paid backup add-on).
   - `docs/SUPABASE_FREE_PLAN_SETUP.md`: quotas, ordered migration steps, key placement, Edge Function deploys, `ENCRYPTION_KEY`, SMTP options, keep-alive, backups, verification SQL and troubleshooting.
 
+- **Repository presentation & walkthrough media**:
+  - README now carries live shields.io badges for CI status, stars, forks, open issues and last commit, so the public page reflects GitHub itself instead of a hand-written snapshot.
+  - New `.github/workflows/demo-video.yml` records the real Setup Assistant UI with Playwright (phone viewport, tutorial captions), converts it to MP4 with FFmpeg, and publishes it to the `demo-latest` release with a poster frame. `scripts/demo/record-setup-assistant.cjs` is the recorder.
+  - The APK, keep-alive and backup workflows accept either `VITE_SUPABASE_*` or the older `SUPABASE_*` secret names, so one configured pair is enough.
+
 ### Changed
 - Role vocabulary unified on `admin` everywhere (database check constraint, helper `public.is_admin()`, Edge Functions, RLS policies and UI). Nothing above a normal admin is described in this public repository.
 - `UserManagementPage` copy no longer frames platform ownership as a single privileged account; it explains that admins can be promoted from any phone.

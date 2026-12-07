@@ -23,6 +23,8 @@ This guide is designed so you can set up, deploy, and operate **CLIPVERSE** comp
 
 > **Security note**: role assignment is done server-side only. The signup trigger ignores any `role` value supplied by the client, so nobody can self-promote to Admin by crafting the signup request. The first-admin promotion is a one-shot marker in `platform_settings`, so deleting users cannot re-arm it.
 
+> 📺 **Video walkthrough (23 s):** [finding the Supabase URL and anon key with the in-app Setup Assistant](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/clipverse-setup-assistant.mp4). It is a real recording of the built app, not a mock-up.
+
 ---
 
 ## 2. Connect GitHub & Build Your Android APK in the Cloud

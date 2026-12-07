@@ -88,3 +88,6 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] Executed workflows on GitHub Actions; debug APK built, uploaded as artifact, and published to the `debug-latest` release
 - [ ] Signed **release** APK (requires `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD` secrets)
 - [ ] Optional: add ESLint so `pnpm lint` performs real work (currently no lint config exists)
+- [x] Live README badges (CI, stars, forks, issues, last commit) read straight from GitHub
+- [x] `demo-video.yml`: Playwright records the real Setup Assistant and publishes the MP4 + poster to `demo-latest`
+- [x] APK/keep-alive workflows accept `VITE_SUPABASE_*` or legacy `SUPABASE_*` secret names
