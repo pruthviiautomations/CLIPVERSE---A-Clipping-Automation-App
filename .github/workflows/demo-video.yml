@@ -1,0 +1,94 @@
+name: Setup assistant demo video
+
+# Records the real Setup Assistant UI with Playwright and publishes the MP4 to
+# the `demo-latest` release, so the walkthrough can be linked from the README.
+# Nothing leaves the runner: the app is served locally and recorded, not uploaded
+# to any third-party service.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    name: Record the walkthrough
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web app
+        # No Supabase secrets are passed on purpose: the walkthrough shows the
+        # first-run Setup screen, which is the state this video is about.
+        run: pnpm --filter @clipverse/web build
+
+      - name: Serve the built app
+        run: |
+          cd apps/web
+          nohup pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4173 >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:4173 >/dev/null
+          echo "Preview server is up."
+
+      - name: Install Playwright + Chromium
+        run: |
+          cd "$RUNNER_TEMP"
+          npm init -y >/dev/null 2>&1
+          npm i playwright@1.49.0 --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Record
+        env:
+          NODE_PATH: ${{ runner.temp }}/node_modules
+          BASE_URL: http://127.0.0.1:4173
+          OUT_DIR: ${{ runner.temp }}/demo-raw
+        run: node scripts/demo/record-setup-assistant.cjs
+
+      - name: Convert to MP4
+        run: |
+          mkdir -p demo
+          ffmpeg -y -i "$RUNNER_TEMP"/demo-raw/*.webm \
+            -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
+            -movflags +faststart demo/clipverse-setup-assistant.mp4
+          ls -lh demo/
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-assistant-walkthrough
+          path: demo/clipverse-setup-assistant.mp4
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Publish to the demo release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: demo-latest
+          name: Setup assistant walkthrough
+          body: |
+            Real recording of the in-app **Setup Assistant** answering
+            "where do I find my Supabase anon key?", captured from the built app
+            with Playwright. It shows the first-run Setup screen, the assistant,
+            the numbered answer, and the copy action.
+
+            The app never asks for, stores, or transmits real credentials.
+          files: demo/clipverse-setup-assistant.mp4
+          prerelease: true
+          make_latest: false

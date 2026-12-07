@@ -3,6 +3,15 @@
 > **AI-Powered Short-Form Content Automation Platform**  
 > *Create Less. Clip Smarter. Grow Everywhere.*
 
+[![CI](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/actions/workflows/ci.yml)
+[![Debug APK](https://img.shields.io/badge/APK-download%20debug-C6F63C?labelColor=0A0B05)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/tag/debug-latest)
+[![Stars](https://img.shields.io/github/stars/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App?color=C6F63C&labelColor=0A0B05)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/stargazers)
+[![Forks](https://img.shields.io/github/forks/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App?color=C6F63C&labelColor=0A0B05)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/forks)
+[![Issues](https://img.shields.io/github/issues/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App?color=C6F63C&labelColor=0A0B05)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/issues)
+[![Last commit](https://img.shields.io/github/last-commit/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App?color=C6F63C&labelColor=0A0B05)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/commits/main)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?labelColor=0A0B05)](#-technology-stack)
+[![Supabase Free](https://img.shields.io/badge/Supabase-Free%20plan-C6F63C?labelColor=0A0B05)](docs/SUPABASE_FREE_PLAN_SETUP.md)
+
 ---
 
 ## 📖 Overview
