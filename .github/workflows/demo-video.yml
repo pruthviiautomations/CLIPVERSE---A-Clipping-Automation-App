@@ -68,6 +68,7 @@ jobs:
         run: |
           mkdir -p demo
           ffmpeg -y -i "$RUNNER_TEMP"/demo-raw/*.webm \
+            -vf "scale=720:-2:flags=lanczos" \
             -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
             -movflags +faststart demo/clipverse-setup-assistant.mp4
           ls -lh demo/
