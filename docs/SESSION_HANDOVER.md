@@ -6,45 +6,56 @@
 ---
 
 ## Last Updated
-- **Date**: 2026-12-01T19:24+05:30
-- **Active Branch**: `develop` (all feature branches cleanly merged into `develop`)
+- **Date**: 2026-12-07T19:45+05:30
+- **Active Branch**: `develop` (contains merge `7b6cbb5` from `fix/ci-pnpm-lockfile`)
 
 ## Last Completed Milestone
-- **Added Permanent Session Handover Protocol**: Added Section 10 to `AGENTS.md` and created `docs/SESSION_HANDOVER.md`.
-- **Phase 2 (Android-Compatible Frontend)**: Built complete 14-screen dark dashboard (`apps/web`), Capacitor 7 config, native status-bar/network/push helpers, and AI-assisted Connection Manager (`ConnectionsPage.tsx`).
-- **Phase 3 & 4 (Supabase Backend & RBAC)**: Built `supabase/migrations/0001_initial_schema.sql`, `supabase/config.toml`, and Edge Functions (`invite-user`, `manage-secrets`, `oauth-connect`).
-- **Phase 5–8 (24/7 Cloud Worker & Publishers)**: Built modular clipping engines (`NativeClippingEngine` + honest external adapters), official publishing adapters (`YouTubeShortsPublisher`, `TikTokPublisher`, `InstagramReelsPublisher`, `FacebookReelsPublisher`), YouTube RSS discovery sweep, FCM push dispatcher, `/health` HTTP server, `Dockerfile`, and Vitest unit tests (`services/worker/src/__tests__/worker.test.ts`).
-- **Phase 9 (GitHub Actions APK CI/CD)**: Created `.github/workflows/ci.yml`, `.github/workflows/android-debug.yml`, `.github/workflows/android-release.yml`, and `docs/PHONE_SETUP.md`.
+- **Phase 10a — First successful cloud CI + Debug APK delivery.** The GitHub Actions pipeline now runs end-to-end on `develop`:
+  - `CLIPVERSE CI` → type-check (5 packages), Vitest (7/7), Vite production build, worker `tsc` build — **success** (run `47832896060`).
+  - `Build Android Debug APK` → Capacitor sync, dark-theme overlay, Gradle `assembleDebug`, artifact upload, `debug-latest` release publish — **success** (run `47832896071` on `develop`, and `47832364625` on the fix branch).
+  - Debug APK: `clipverse-debug.apk`, 5,156,552 bytes, signed debug build with 3 dex files and the Vite bundle under `assets/public/`.
+  - Release: <https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/tag/debug-latest>
 
-## Current Development Task
-- **Phase 10 (Cloud Execution, GitHub Push & APK Delivery)**: Repository code, workflows, migrations, worker, and tests are ready locally on `develop`. Waiting for GitHub remote authentication / private `clipverse` repository linkage and Supabase/signing credentials to trigger cloud CI and APK release builds.
+## Root Causes Fixed This Session
+1. **Missing `pnpm-lock.yaml`** — `actions/setup-node` with `cache: 'pnpm'` failed instantly with `Dependencies lock file is not found` before any code ran. Lockfile generated (`pnpm install --lockfile-only`), committed, and all workflows switched to `pnpm install --frozen-lockfile`.
+2. **`ERR_PNPM_IGNORED_BUILDS`** — pnpm 12 refuses to install with unapproved postinstall scripts. pnpm 10+ moved settings out of `package.json`; added `allowBuilds: { esbuild: true }` to `pnpm-workspace.yaml`.
+3. **Invalid workflow YAML** — `.github/workflows/android-debug.yml` had an un-indented heredoc body writing `res/values/styles.xml`, which terminated the `run: |` block scalar. GitHub parsed the file as invalid, registered it with **0 jobs**, and every push produced a 0-second failure. The XML now lives in `apps/web/native/android/res/values/styles.xml` and is copied at build time.
+4. **Broken SDK action** — `android-actions/setup-android@v3` executes `sdkmanager tools`, a package Google no longer publishes (`Failed to find package 'tools'`). Migrated to `@v4`; `actions/setup-java@v4` → `@v5` (v4 officially deprecated).
+5. **Type errors only visible with deps installed** — `apps/web` was missing `@clipverse/config` (shared tsconfig resolution failed) and had no `vite-env.d.ts` (`TS2339` on `import.meta.env`).
 
-## Files Modified (Latest Session)
-- `AGENTS.md` (added Section 10 Session Handover Protocol & updated Section 7)
-- `.gitignore` (added `*.apk`, `*.aab`, `*.keystore`, `*.jks`, `apps/web/android/`)
-- `.github/workflows/ci.yml`, `.github/workflows/android-debug.yml`, `.github/workflows/android-release.yml`
-- `apps/web/**` (React + Vite + Tailwind + Capacitor app & 14 screens)
-- `supabase/config.toml`, `supabase/migrations/0001_initial_schema.sql`, `supabase/functions/**`
-- `services/worker/**` (engines, pipeline, publishers, services, Dockerfile, unit tests)
-- `docs/PHONE_SETUP.md`, `docs/ROADMAP.md`, `docs/SESSION_HANDOVER.md`, `CHANGELOG.md`
+## Files Modified (This Session)
+- `pnpm-lock.yaml` (**new**, 4,352 lines — the single most important fix)
+- `pnpm-workspace.yaml` (`allowBuilds: esbuild`)
+- `.github/workflows/ci.yml`, `android-debug.yml`, `android-release.yml` (frozen lockfile, action bumps, overlay step)
+- `apps/web/package.json` (+`@clipverse/config`)
+- `apps/web/src/vite-env.d.ts` (**new**)
+- `apps/web/native/android/res/values/styles.xml`, `apps/web/native/android/README.md` (**new** native overlay)
+- `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/SESSION_HANDOVER.md`
 
 ## Tests Performed and Results
-- **JSON Configuration Validation**: Parsed all 14 `package.json`, `turbo.json`, `tsconfig*.json`, and `capacitor.config.json` files via Node.js — **PASSED (14/14)**.
-- **Secret Scan**: Checked `apps/`, `services/`, `packages/`, `supabase/`, `.github/` via regex grep — **PASSED (0 hardcoded secrets; only UI placeholder strings in `ConnectionsPage.tsx`)**.
-- **Relative Import Verification**: Checked relative imports in `apps/web/src/` — **PASSED**.
-- **Not Executed Locally (Environment Limitation)**: `pnpm install`, `tsc --noEmit`, `vite build`, `vitest run`, and Gradle Android APK compilation could NOT run locally on Termux because the `/data` partition has only ~1.5 GB free space (`ENOSPC` occurred during earlier `pnpm install` attempt). These checks are configured in `.github/workflows/ci.yml` and `android-debug.yml` to run on GitHub Actions Ubuntu runners.
+All executed locally on Termux (deps now install fine — the earlier 1.5 GB ENOSPC blocker is gone, ~6 GB free):
+- `pnpm install --frozen-lockfile --force` → **PASSED** (352 packages, no ignored-build error).
+- `pnpm type-check` (turbo, 5 packages) → **PASSED** (0 errors).
+- `pnpm test` (Vitest) → **PASSED** (7/7 tests).
+- `pnpm --filter @clipverse/web build` (tsc + vite) → **PASSED** (2080 modules, dist emitted).
+- `pnpm --filter @clipverse/worker build` (tsc) → **PASSED**.
+- `npx cap add android` + `npx cap sync android` → **PASSED** (7 Capacitor plugins detected).
+- Native overlay simulation (manifest `sed` + `styles.xml` copy) → **PASSED**; both themes referenced by `AndroidManifest.xml` (`AppTheme`, `AppTheme.NoActionBarLaunch`) are defined.
+- `actionlint` on all three workflows → **0 errors** (this is what caught root cause #3).
+- Cloud: `CLIPVERSE CI` **success**, `Build Android Debug APK` **success**, APK downloaded and inspected (valid zip, signed, `classes{1,2,3}.dex`, `assets/public/index.html`).
+- Not executable locally: Gradle/JDK Android compilation (no Android SDK on device) — validated in GitHub Actions instead.
 
 ## Known Errors / Blockers
-1. **GitHub Authentication / Remote Repository**:
-   - Local git remote `origin` currently points to `https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App`.
-   - `gh` CLI is not installed and HTTPS credentials are not cached in this shell, so creating the new private `clipverse` repo and pushing commits to GitHub could not execute autonomously.
-2. **External Provider APIs**:
-   - `OpenShorts`, `ClipSDK`, `Cutawan`, and `SupoClip` lack verified public automation REST APIs and are honestly marked `manual_only` / `unverified` in the adapter registry.
-3. **Device Disk Space**:
-   - Termux `/data` partition has ~1.5 GB free; local `node_modules` + Android SDK + Gradle builds must execute in GitHub Actions cloud runners.
+1. **Signed release APK not built yet** — `android-release.yml` requires repo secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD`. It exits early by design when they are missing.
+2. **No lint tooling** — `pnpm lint` runs turbo but no package defines a `lint` script, so zero tasks execute. ESLint is not configured yet.
+3. **External provider APIs** — `OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip` remain `manual_only` / `unverified` in the adapter registry.
+4. **Supabase not deployed** — migration + Edge Functions still need a live project (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ENCRYPTION_KEY`).
+5. **`main` is far behind `develop`** — `main` still points at `a5dc294`; production promotion has not happened.
 
 ## Exact Next Steps
-1. Authenticate GitHub (add PAT / SSH key or connect private `clipverse` remote) and push `develop` and `main` branches to GitHub.
-2. Run GitHub Actions `ci.yml` and `android-debug.yml` to verify TypeScript, Vitest tests, Vite build, Capacitor sync, and download `clipverse-debug.apk` from GitHub Releases.
-3. Create Supabase project, apply `supabase/migrations/0001_initial_schema.sql`, deploy Edge Functions (`invite-user`, `manage-secrets`, `oauth-connect`), and set `ENCRYPTION_KEY`.
-4. Deploy `services/worker/Dockerfile` to Railway/Fly.io/VPS for 24/7 cloud processing, then configure API keys inside the app's **Connections** screen.
+1. Add Android signing secrets, then run `android-release.yml` via `workflow_dispatch` (`release_tag`) to publish a signed `clipverse-release.apk`.
+2. Install the debug APK on a phone (`docs/PHONE_SETUP.md`) and smoke-test the 14 screens, offline banner, and Connections manager against a real Supabase project.
+3. Create the Supabase project, apply `supabase/migrations/0001_initial_schema.sql`, deploy `invite-user` / `manage-secrets` / `oauth-connect`, and set `ENCRYPTION_KEY`.
+4. Deploy `services/worker/Dockerfile` (Railway / Fly.io / VPS) and configure API keys in the app's **Connections** screen.
+5. Add ESLint (flat config) so `pnpm lint` is meaningful, and wire it into `ci.yml`.
+6. Promote `develop` → `main` once the release APK is verified.

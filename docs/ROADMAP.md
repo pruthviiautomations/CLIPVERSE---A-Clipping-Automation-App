@@ -25,8 +25,8 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 | Phase 6 | 24/7 Cloud Video Processing Worker, Discovery, Retries & `Dockerfile` | Implemented (Awaiting Cloud Worker Host) |
 | Phase 7 | Social Publishing Adapters (`YouTube Shorts`, `TikTok`, `Instagram Reels`, `Facebook Reels`) | Implemented (Awaiting OAuth App Approvals) |
 | Phase 8 | Analytics Views, Notifications Center & FCM Push Integration | Implemented (Awaiting Live Data & FCM) |
-| Phase 9 | GitHub Actions CI, Debug APK & Signed Release APK Workflows | Implemented (Awaiting GitHub Push & Runner Execution) |
-| Phase 10 | Live Cloud Testing, Gradle APK Verification & GitHub Release Delivery | Not Yet Executed |
+| Phase 9 | GitHub Actions CI, Debug APK & Signed Release APK Workflows | Implemented & Executed on `develop` (Debug APK published) |
+| Phase 10 | Live Cloud Testing, Gradle APK Verification & GitHub Release Delivery | In Progress — Debug APK verified; Release APK awaiting signing secrets |
 
 ---
 
@@ -41,7 +41,8 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] Dark theme UI (`#0A0A0F` / `#12121A`), responsive mobile-first navigation (`AppShell.tsx`)
 - [x] All 13 primary screens + Setup & Login + AI-Assisted Connections Manager (`ConnectionsPage.tsx`)
 - [x] Capacitor 7 config (`capacitor.config.json`) + native StatusBar, Network offline banner, Push Registration (`src/lib/capacitor.ts`)
-- [ ] Cloud Vite build + Capacitor sync + Gradle APK artifact verification (runs in GitHub Actions)
+- [x] Cloud Vite build + Capacitor sync + Gradle APK artifact verification (GitHub Actions, green)
+- [x] Native Android overlay source-controlled in `apps/web/native/android/` (dark theme applied at build time)
 
 ### 3. Backend & Security (`supabase/`)
 - [x] `0001_initial_schema.sql`: 16 tables, first-admin trigger, role-escalation guard, RLS policies, private storage bucket
@@ -55,8 +56,13 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] Publishers: `YouTubeShortsPublisher`, `TikTokPublisher`, `InstagramReelsPublisher`, `FacebookReelsPublisher`
 - [x] 24/7 loop: atomic job locking, stale lock recovery, retry backoff, YouTube RSS discovery, `/health` HTTP endpoint, `Dockerfile`
 - [x] Automated unit tests (`services/worker/src/__tests__/worker.test.ts`)
-- [ ] Execute Vitest suite & TypeScript build in GitHub Actions CI (blocked locally by 1.5 GB Termux disk space limit)
+- [x] Execute Vitest suite & TypeScript build in GitHub Actions CI (green: 7/7 tests, `tsc` 5/5 packages, worker build)
 
 ### 5. GitHub CI/CD & APK Releases (`.github/workflows/`)
 - [x] `ci.yml`, `android-debug.yml`, `android-release.yml`
-- [ ] Push commits to GitHub and execute workflows to generate downloadable `.apk` releases (awaiting GitHub credentials/repo setup)
+- [x] Committed `pnpm-lock.yaml` + `allowBuilds: esbuild` so `pnpm install --frozen-lockfile` succeeds in CI
+- [x] Fixed invalid YAML in `android-debug.yml` (un-indented heredoc made GitHub register 0 jobs)
+- [x] `android-actions/setup-android@v4` + `actions/setup-java@v5` (v3/v4 deprecated or broken upstream)
+- [x] Executed workflows on GitHub Actions; debug APK built, uploaded as artifact, and published to the `debug-latest` release
+- [ ] Signed **release** APK (requires `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD` secrets)
+- [ ] Optional: add ESLint so `pnpm lint` performs real work (currently no lint config exists)
