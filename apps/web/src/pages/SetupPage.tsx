@@ -35,7 +35,7 @@ export function SetupPage() {
       <div className="w-full max-w-sm">
         <div className="card-elevated p-6 mb-4">
           <div className="flex items-center gap-2 mb-4">
-            <Database size={18} className="text-brand-purple-light" />
+            <Database size={18} className="text-brand-accent-soft" />
             <h2 className="text-base font-bold text-text-primary">Supabase Connection</h2>
           </div>
 

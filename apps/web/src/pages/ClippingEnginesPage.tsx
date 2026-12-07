@@ -117,7 +117,7 @@ const DEFAULT_ENGINES: EngineConfig[] = [
 
 export function ClippingEnginesPage() {
   const { profile } = useAuth();
-  const isAdmin = profile?.role === 'super_admin';
+  const isAdmin = profile?.role === 'admin';
   const [expanded, setExpanded] = useState<string | null>(null);
   const [engines, setEngines] = useState<EngineConfig[]>(DEFAULT_ENGINES);
 
@@ -221,7 +221,7 @@ export function ClippingEnginesPage() {
             >
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-bg-elevated flex items-center justify-center shrink-0">
-                  <Cpu size={18} className="text-brand-purple-light" />
+                  <Cpu size={18} className="text-brand-accent-soft" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -237,7 +237,7 @@ export function ClippingEnginesPage() {
                     type="button"
                     disabled={!isAdmin || engine.apiStatus !== 'available'}
                     onClick={e => { e.stopPropagation(); toggleEngine(engine.id); }}
-                    className={`w-10 h-5 rounded-full transition-colors ${engine.isEnabled ? 'bg-brand-purple' : 'bg-bg-hover'} ${(!isAdmin || engine.apiStatus !== 'available') ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    className={`w-10 h-5 rounded-full transition-colors ${engine.isEnabled ? 'bg-brand-accent' : 'bg-bg-hover'} ${(!isAdmin || engine.apiStatus !== 'available') ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform mx-0.5 ${engine.isEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
                   </button>

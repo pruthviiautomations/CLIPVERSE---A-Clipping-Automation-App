@@ -4,7 +4,7 @@ import { PageHeader, Section, Badge } from '../components/ui';
 
 const RECOMMENDATIONS = [
   { type: 'timing', title: 'Post between 6–9 PM', description: 'Your GTA 6 clips get 3.2x more views when posted in the evening.', impact: 'High', icon: <Clock size={16} className="text-brand-blue" /> },
-  { type: 'duration', title: 'Optimal clip duration: 45–75 seconds', description: 'Clips under 45s lose viewers. Clips over 90s drop off on TikTok.', impact: 'High', icon: <Zap size={16} className="text-brand-purple-light" /> },
+  { type: 'duration', title: 'Optimal clip duration: 45–75 seconds', description: 'Clips under 45s lose viewers. Clips over 90s drop off on TikTok.', impact: 'High', icon: <Zap size={16} className="text-brand-accent-soft" /> },
   { type: 'platform', title: 'TikTok has highest reach for gaming', description: 'Your gaming clips see 2.4x higher engagement on TikTok vs YouTube Shorts.', impact: 'Medium', icon: <TrendingUp size={16} className="text-status-success" /> },
   { type: 'style', title: 'Captions increase completion rate', description: 'Clips with animated captions show 40% better watch-through rate.', impact: 'Medium', icon: <BarChart2 size={16} className="text-status-warning" /> },
 ];
@@ -26,8 +26,8 @@ export function AIIntelligencePage() {
 
       {/* AI Status */}
       <div className="card p-4 mb-6 flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-brand-purple/10 flex items-center justify-center shrink-0">
-          <Brain size={20} className="text-brand-purple-light" />
+        <div className="w-10 h-10 rounded-xl bg-brand-accent/10 flex items-center justify-center shrink-0">
+          <Brain size={20} className="text-brand-accent-soft" />
         </div>
         <div>
           <p className="text-text-primary font-semibold text-sm mb-1">AI Engine Status</p>
@@ -69,8 +69,8 @@ export function AIIntelligencePage() {
         <div className="space-y-3">
           {MODEL_PROVIDERS.map((model, i) => (
             <div key={i} className="card p-4 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-brand-purple/10 flex items-center justify-center shrink-0">
-                <Sparkles size={16} className="text-brand-purple-light" />
+              <div className="w-9 h-9 rounded-xl bg-brand-accent/10 flex items-center justify-center shrink-0">
+                <Sparkles size={16} className="text-brand-accent-soft" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-text-primary font-semibold text-sm">{model.name}</p>

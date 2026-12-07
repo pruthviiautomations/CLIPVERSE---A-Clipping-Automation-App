@@ -334,7 +334,7 @@ const CONNECTION_FIELDS: ConnectionField[] = [
 ];
 
 const CATEGORY_META = {
-  backend: { title: 'Backend & Database', icon: <Database size={16} className="text-brand-purple-light" /> },
+  backend: { title: 'Backend & Database', icon: <Database size={16} className="text-brand-accent-soft" /> },
   ai:      { title: 'AI & Transcription Providers', icon: <Brain size={16} className="text-brand-blue" /> },
   engines: { title: 'Clipping Engines', icon: <Cpu size={16} className="text-brand-cyan" /> },
   social:  { title: 'Social Media Publishing APIs', icon: <Share2 size={16} className="text-brand-pink" /> },
@@ -350,7 +350,7 @@ interface VaultRecord {
 
 export function ConnectionsPage() {
   const { profile } = useAuth();
-  const isAdmin = profile?.role === 'super_admin';
+  const isAdmin = profile?.role === 'admin';
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
@@ -534,11 +534,11 @@ export function ConnectionsPage() {
       />
 
       {/* Security Notice */}
-      <div className="card p-4 mb-5 flex items-start gap-3 border-brand-purple/20 bg-brand-purple/5">
-        <Shield size={18} className="text-brand-purple-light shrink-0 mt-0.5" />
+      <div className="card p-4 mb-5 flex items-start gap-3 border-brand-accent/20 bg-brand-accent/5">
+        <Shield size={18} className="text-brand-accent-soft shrink-0 mt-0.5" />
         <div className="text-xs text-text-secondary leading-relaxed">
           <strong className="text-text-primary">Backend Secret Protection:</strong>{' '}
-          Sensitive API keys and OAuth secrets are encrypted and stored strictly in your Supabase backend vault — never hardcoded in the APK or GitHub. Tap the <Sparkles size={11} className="inline text-brand-purple-light" /> AI Helper icon beside any field for step-by-step setup instructions.
+          Sensitive API keys and OAuth secrets are encrypted and stored strictly in your Supabase backend vault — never hardcoded in the APK or GitHub. Tap the <Sparkles size={11} className="inline text-brand-accent-soft" /> AI Helper icon beside any field for step-by-step setup instructions.
         </div>
       </div>
 
@@ -546,7 +546,7 @@ export function ConnectionsPage() {
         <div className="p-3 rounded-xl bg-status-warning/10 border border-status-warning/20 mb-5 flex items-start gap-2">
           <AlertCircle size={15} className="text-status-warning shrink-0 mt-0.5" />
           <p className="text-status-warning text-xs">
-            Only Super Admins can modify system-wide AI and engine keys. You can view connection status below.
+            Only Admins can modify system-wide AI and engine keys. You can view connection status below.
           </p>
         </div>
       )}
@@ -590,7 +590,7 @@ export function ConnectionsPage() {
                           type="button"
                           onClick={() => setActiveGuide(field)}
                           title="Open AI Setup Assistant"
-                          className="p-1.5 rounded-lg bg-brand-purple/15 text-brand-purple-light hover:bg-brand-purple/25 transition-colors shrink-0 flex items-center gap-1"
+                          className="p-1.5 rounded-lg bg-brand-accent/15 text-brand-accent-soft hover:bg-brand-accent/25 transition-colors shrink-0 flex items-center gap-1"
                         >
                           <Sparkles size={13} />
                           <span className="text-[11px] font-semibold hidden sm:inline">AI Help</span>
@@ -696,8 +696,8 @@ export function ConnectionsPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-border-default">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand-purple/20 flex items-center justify-center">
-                  <Sparkles size={16} className="text-brand-purple-light" />
+                <div className="w-8 h-8 rounded-xl bg-brand-accent/20 flex items-center justify-center">
+                  <Sparkles size={16} className="text-brand-accent-soft" />
                 </div>
                 <div>
                   <h3 className="text-text-primary font-bold text-sm">{activeGuide.guide.title}</h3>

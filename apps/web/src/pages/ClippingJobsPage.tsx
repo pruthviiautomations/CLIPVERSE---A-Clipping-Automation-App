@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Scissors, RefreshCw, CheckCircle, XCircle, Clock, ChevronRight, AlertCircle } from 'lucide-react';
 import { PageHeader, Section, Badge, EmptyState, LoadingSpinner } from '../components/ui';
 import { supabase, Database } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 
 type Job = Database['public']['Tables']['processing_jobs']['Row'];
 
@@ -14,18 +15,33 @@ function statusVariant(status: string): 'success' | 'info' | 'error' | 'warning'
 }
 
 export function ClippingJobsPage() {
+  const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
 
   useEffect(() => {
     fetchJobs();
+    if (!user) return;
+
+    // Scope the subscription to this user. A global channel would receive every
+    // tenant's job changes and waste the Free plan's 2M realtime messages.
     const channel = supabase
-      .channel('jobs_realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'processing_jobs' }, fetchJobs)
+      .channel(`jobs_realtime_${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'processing_jobs',
+          filter: `owner_id=eq.${user.id}`,
+        },
+        fetchJobs
+      )
       .subscribe();
+
     return () => { supabase.removeChannel(channel); };
-  }, []);
+  }, [user?.id]);
 
   async function fetchJobs() {
     setIsLoading(true);
@@ -65,8 +81,8 @@ export function ClippingJobsPage() {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
-              filter === f ? 'bg-brand-purple text-white' : 'bg-bg-card text-text-secondary hover:bg-bg-hover'
+            className={`px-4 py-2 rounded-pill text-sm font-medium capitalize whitespace-nowrap transition-colors border ${
+              filter === f ? 'bg-brand-accent/[0.10] border-brand-accent text-brand-accent' : 'bg-transparent border-border-strong/80 text-text-secondary hover:bg-bg-hover'
             }`}
           >
             {f}
@@ -113,7 +129,7 @@ export function ClippingJobsPage() {
                   {job.status === 'processing' && (
                     <div className="mt-2">
                       <div className="h-1.5 bg-bg-elevated rounded-full overflow-hidden">
-                        <div className="h-full bg-brand-purple rounded-full transition-all" style={{ width: `${job.progress}%` }} />
+                        <div className="h-full bg-brand-accent rounded-full transition-all" style={{ width: `${job.progress}%` }} />
                       </div>
                       <p className="text-text-muted text-xs mt-1">{job.progress}% complete</p>
                     </div>

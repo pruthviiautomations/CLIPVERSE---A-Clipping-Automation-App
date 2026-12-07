@@ -8,6 +8,7 @@ import {
   processNextPublishingJob,
   recoverStaleLockedJobs,
 } from './services/processor.js';
+import { runRetentionSweep, runDbHousekeeping } from './services/retention.js';
 
 const PORT = Number(process.env.PORT || 3002);
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}-${process.pid}`;
@@ -86,10 +87,31 @@ async function main() {
     }
   }, 5 * 60_000);
 
+  // Supabase Free: 1 GB file storage, 500 MB database. These two timers replace
+  // paid extras (pg_cron, backups, log drains) with plain worker housekeeping.
+  await runRetentionSweep(supabase).catch(() => {});
+  await runDbHousekeeping(supabase).catch(() => {});
+
+  const retentionTimer = setInterval(() => {
+    if (!isShuttingDown) {
+      runRetentionSweep(supabase).catch(err =>
+        console.error('[CLIPVERSE Worker] Retention sweep error:', err)
+      );
+    }
+  }, 15 * 60_000);
+
+  const housekeepingTimer = setInterval(() => {
+    if (!isShuttingDown) {
+      runDbHousekeeping(supabase).catch(() => {});
+    }
+  }, 60 * 60_000);
+
   const shutdown = async () => {
     isShuttingDown = true;
     clearInterval(heartbeatTimer);
     clearInterval(discoveryTimer);
+    clearInterval(retentionTimer);
+    clearInterval(housekeepingTimer);
     await sendHeartbeat().catch(() => {});
     server.close();
     process.exit(0);

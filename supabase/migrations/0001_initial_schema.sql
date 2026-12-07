@@ -6,13 +6,13 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ----------------------------------------------------------------------------
--- 1. Profiles & Role-Based Access Control (super_admin | creator)
+-- 1. Profiles & Role-Based Access Control (admin | creator)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL UNIQUE,
   display_name TEXT,
-  role TEXT NOT NULL DEFAULT 'creator' CHECK (role IN ('super_admin', 'creator')),
+  role TEXT NOT NULL DEFAULT 'creator' CHECK (role IN ('admin', 'creator')),
   avatar_url TEXT,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   invited_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Security helper: check if current authenticated user is an active super_admin
-CREATE OR REPLACE FUNCTION public.is_super_admin()
+-- Security helper: check if current authenticated user is an active admin
+CREATE OR REPLACE FUNCTION public.is_admin()
 RETURNS BOOLEAN
 LANGUAGE sql
 STABLE
@@ -31,7 +31,7 @@ AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.profiles
     WHERE id = auth.uid()
-      AND role = 'super_admin'
+      AND role = 'admin'
       AND is_active = TRUE
   );
 $$;
@@ -52,7 +52,7 @@ AS $$
 $$;
 
 -- First-admin initialization trigger:
--- Very first user created becomes super_admin; all subsequent users default to creator.
+-- Very first user created becomes admin; all subsequent users default to creator.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -65,10 +65,10 @@ DECLARE
 BEGIN
   SELECT COUNT(*) INTO user_count FROM public.profiles;
   IF user_count = 0 THEN
-    assigned_role := 'super_admin';
+    assigned_role := 'admin';
   ELSE
     assigned_role := COALESCE(NULLIF(NEW.raw_user_meta_data->>'role', ''), 'creator');
-    IF assigned_role NOT IN ('super_admin', 'creator') THEN
+    IF assigned_role NOT IN ('admin', 'creator') THEN
       assigned_role := 'creator';
     END IF;
   END IF;
@@ -92,7 +92,7 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
--- Prevent non-super-admins from escalating their own role or reactivating themselves
+-- Prevent non-admins from escalating their own role or reactivating themselves
 CREATE OR REPLACE FUNCTION public.prevent_role_escalation()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -101,9 +101,9 @@ SET search_path = public
 AS $$
 BEGIN
   IF (NEW.role IS DISTINCT FROM OLD.role OR NEW.is_active IS DISTINCT FROM OLD.is_active)
-     AND NOT public.is_super_admin()
+     AND NOT public.is_admin()
      AND current_setting('role', TRUE) <> 'service_role' THEN
-    RAISE EXCEPTION 'Only Super Admin can change user roles or account status';
+    RAISE EXCEPTION 'Only an admin can change user roles or account status';
   END IF;
   NEW.updated_at := NOW();
   RETURN NEW;
@@ -383,9 +383,9 @@ ALTER TABLE public.system_config ENABLE ROW LEVEL SECURITY;
 
 -- Profiles
 CREATE POLICY "profiles_select" ON public.profiles FOR SELECT
-  USING (auth.uid() = id OR public.is_super_admin());
+  USING (auth.uid() = id OR public.is_admin());
 CREATE POLICY "profiles_update" ON public.profiles FOR UPDATE
-  USING ((auth.uid() = id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = id AND public.is_active_user()) OR public.is_admin());
 
 -- User settings & device tokens
 CREATE POLICY "user_settings_all" ON public.user_settings FOR ALL
@@ -398,44 +398,44 @@ CREATE POLICY "device_tokens_all" ON public.device_tokens FOR ALL
 
 -- Video sources
 CREATE POLICY "video_sources_all" ON public.video_sources FOR ALL
-  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin())
-  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin());
 
 -- Discovered videos
 CREATE POLICY "discovered_videos_all" ON public.discovered_videos FOR ALL
-  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin())
-  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin());
 
--- Clipping engines (read by active users, write by super_admin only)
+-- Clipping engines (read by active users, write by admin only)
 CREATE POLICY "clipping_engines_select" ON public.clipping_engines FOR SELECT
   USING (public.is_active_user());
 CREATE POLICY "clipping_engines_admin" ON public.clipping_engines FOR ALL
-  USING (public.is_super_admin())
-  WITH CHECK (public.is_super_admin());
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 -- Processing jobs
 CREATE POLICY "processing_jobs_all" ON public.processing_jobs FOR ALL
-  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin())
-  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin());
 
 -- Clips
 CREATE POLICY "clips_all" ON public.clips FOR ALL
-  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin())
-  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin());
 
--- Social accounts (creator manages own; super_admin oversees)
+-- Social accounts (creator manages own; admin oversees)
 CREATE POLICY "social_accounts_all" ON public.social_accounts FOR ALL
-  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin())
-  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin());
 
 -- Publishing jobs
 CREATE POLICY "publishing_jobs_all" ON public.publishing_jobs FOR ALL
-  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin())
-  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin());
 
 -- Analytics
 CREATE POLICY "clip_analytics_select" ON public.clip_analytics FOR SELECT
-  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_super_admin());
+  USING ((auth.uid() = owner_id AND public.is_active_user()) OR public.is_admin());
 
 -- Notifications
 CREATE POLICY "notifications_user" ON public.notifications FOR SELECT
@@ -448,9 +448,9 @@ CREATE POLICY "service_credentials_deny_all" ON public.service_credentials FOR A
   USING (FALSE)
   WITH CHECK (FALSE);
 
--- Audit logs: Super Admin read only
+-- Audit logs: Admin read only
 CREATE POLICY "audit_logs_admin_select" ON public.audit_logs FOR SELECT
-  USING (public.is_super_admin());
+  USING (public.is_admin());
 
 -- Worker heartbeats & system config
 CREATE POLICY "worker_heartbeats_select" ON public.worker_heartbeats FOR SELECT
@@ -458,8 +458,8 @@ CREATE POLICY "worker_heartbeats_select" ON public.worker_heartbeats FOR SELECT
 CREATE POLICY "system_config_select" ON public.system_config FOR SELECT
   USING (public.is_active_user());
 CREATE POLICY "system_config_admin" ON public.system_config FOR ALL
-  USING (public.is_super_admin())
-  WITH CHECK (public.is_super_admin());
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 -- ============================================================================
 -- 9. Storage Bucket & Policies (Private clip storage with signed URLs)
@@ -471,11 +471,11 @@ ON CONFLICT (id) DO NOTHING;
 CREATE POLICY "media_owner_read" ON storage.objects FOR SELECT
   USING (
     bucket_id = 'clipverse-media'
-    AND (auth.uid()::text = (storage.foldername(name))[1] OR public.is_super_admin())
+    AND (auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin())
   );
 
 CREATE POLICY "media_owner_insert" ON storage.objects FOR INSERT
   WITH CHECK (
     bucket_id = 'clipverse-media'
-    AND (auth.uid()::text = (storage.foldername(name))[1] OR public.is_super_admin())
+    AND (auth.uid()::text = (storage.foldername(name))[1] OR public.is_admin())
   );

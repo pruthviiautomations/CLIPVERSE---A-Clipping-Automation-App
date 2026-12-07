@@ -2,6 +2,8 @@
 
 This guide is designed so you can set up, deploy, and operate **CLIPVERSE** completely from your Android phone without needing a PC.
 
+> **Free-plan users:** read [`SUPABASE_FREE_PLAN_SETUP.md`](./SUPABASE_FREE_PLAN_SETUP.md) alongside this page. It documents the exact quotas, what the app does to stay inside them, how uploads are rejected before the 1 GB limit, how the keep-alive workflow stops the project from pausing, and how the weekly backup replaces the missing Pro backups.
+
 ---
 
 ## 1. Create Your Free Cloud Backend (Supabase)
@@ -9,14 +11,17 @@ This guide is designed so you can set up, deploy, and operate **CLIPVERSE** comp
 1. Open [supabase.com](https://supabase.com) in your mobile browser and create a new project named `clipverse`.
 2. Open **SQL Editor → New Query**, paste the contents of `supabase/migrations/0001_initial_schema.sql`, and run it.
 3. New query: paste `supabase/migrations/0002_public_access_and_admin_controls.sql` and run it. **Required** — it adds public-signup safety, account revocation and the usage reports.
-4. Create your first account. In a fresh project the **first user automatically becomes Super Admin, exactly once** (all later users are Creators).
-5. **Public availability**: in **Authentication → Providers → Email**, turn ON **Allow new users to sign up**. Anyone can now register as a Creator from the app's **Create Account** tab. Leave it OFF for an invite-only deployment.
-6. Deploy the Edge Functions and set their secrets:
+4. New query: paste `supabase/migrations/0003_free_plan_guardrails.sql` and run it. **Required on the Free plan** — it adds storage quotas, media retention and the storage report. It must run last.
+5. Create your first account. In a fresh project the **first user automatically becomes Admin, exactly once** (all later users are Creators).
+6. **Watch stats from a second phone**: sign in on the first phone → **Users & Usage** → tap the shield icon on any user → **Make admin**. That account can then sign in on another phone and see the same platform stats and processing state. The shield also demotes again; the last active admin can never be removed.
+7. **Public availability**: in **Authentication → Providers → Email**, turn ON **Allow new users to sign up**. Anyone can now register as a Creator from the app's **Create Account** tab. Leave it OFF for an invite-only deployment.
+8. If new users must confirm their email, configure custom SMTP (the built-in sender is rate limited) or turn **Confirm email** off — see the free-plan guide.
+9. Deploy the Edge Functions and set their secrets:
    - `supabase functions deploy invite-user manage-secrets oauth-connect admin-user-actions`
    - `ENCRYPTION_KEY`: a random 32+ character string (used to encrypt saved API keys in `service_credentials`).
    - `SUPABASE_SERVICE_ROLE_KEY`: automatically available inside Supabase Edge Functions.
 
-> **Security note**: role assignment is done server-side only. The signup trigger ignores any `role` value supplied by the client, so nobody can self-promote to Super Admin by crafting the signup request. The first-admin promotion is a one-shot marker in `platform_settings`, so deleting users cannot re-arm it.
+> **Security note**: role assignment is done server-side only. The signup trigger ignores any `role` value supplied by the client, so nobody can self-promote to Admin by crafting the signup request. The first-admin promotion is a one-shot marker in `platform_settings`, so deleting users cannot re-arm it.
 
 ---
 
@@ -55,7 +60,7 @@ Your Android phone is only the control centre. To keep clipping & publishing 24/
 
 ## 4. Connect API Keys from Inside the Android App
 
-1. Open **CLIPVERSE** on your phone and sign in as Super Admin.
+1. Open **CLIPVERSE** on your phone and sign in as Admin.
 2. Open **Connections** from the sidebar.
 3. Tap the **AI Help (✨)** button beside any field (`OpenAI API Key`, `YouTube OAuth`, `TikTok`, `Meta`, `Cloud Worker URL`) for step-by-step instructions, required permissions, and a direct link to official docs.
 4. Save and tap **Test Connection** to verify each service.

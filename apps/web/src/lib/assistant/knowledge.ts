@@ -44,6 +44,7 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
       'Wait 1-2 minutes for provisioning.',
       'Open SQL Editor → New query, paste the contents of supabase/migrations/0001_initial_schema.sql, then run it.',
       'Repeat with supabase/migrations/0002_public_access_and_admin_controls.sql (public signup, admin revocation, usage stats).',
+      'Repeat with supabase/migrations/0003_free_plan_guardrails.sql (storage quotas, media retention, storage reporting). Run them in this order.',
       'Go to Project Settings → API and copy the Project URL and the anon public key.',
       'Paste both into the CLIPVERSE app Setup screen, or add them as GitHub Actions secrets so they are baked into the APK.',
     ],
@@ -63,6 +64,7 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
       'Supabase dashboard → SQL Editor → New query.',
       'Paste all of supabase/migrations/0001_initial_schema.sql and click Run. Expect "Success. No rows returned".',
       'New query again, paste supabase/migrations/0002_public_access_and_admin_controls.sql and Run.',
+      'New query again, paste supabase/migrations/0003_free_plan_guardrails.sql and Run. It must run last: it extends a function created by 0002.',
       'Check Table Editor: you should see profiles, processing_jobs, clips, publishing_jobs, social_accounts, platform_settings and the rest.',
     ],
     code: {
@@ -106,36 +108,37 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
       'invite only', 'publicly available', 'let people join',
     ],
     summary:
-      'Public signup is a Supabase Auth setting. Once enabled, anyone can create a Creator account — Super Admin rights are still granted only by the server.',
+      'Public signup is a Supabase Auth setting. Once enabled, anyone can create a Creator account — Admin rights are still granted only by the server.',
     steps: [
       'Supabase dashboard → Authentication → Providers → Email.',
       'Turn ON "Allow new users to sign up" and Save.',
       'Apps built after this change show a "Create account" tab on the login screen.',
-      'Every new account is created with role = creator. The very first account in a fresh project becomes Super Admin exactly once.',
+      'Every new account is created with role = creator. The very first account in a fresh project becomes Admin exactly once.',
     ],
     links: [{ label: 'Authentication settings', url: 'https://supabase.com/dashboard/project/_/auth/providers' }],
   },
   {
-    id: 'first-super-admin',
-    title: 'Who is the Super Admin?',
+    id: 'first-admin',
+    title: 'Who is the admin, and how do I add another one?',
     keywords: [
-      'super admin', 'superadmin', 'admin id', 'admin account', 'first admin', 'become admin',
+      'admin', 'admin id', 'admin account', 'first admin', 'become admin',
       'no admin', 'admin missing', 'who is admin', 'admin login', 'admin password',
-      'promote user', 'make user admin',
+      'promote user', 'make user admin', 'add admin', 'second admin', 'another admin',
     ],
     summary:
-      'The first account created in a fresh project becomes Super Admin automatically, once. That is enforced by the database trigger, not by the app.',
+      'The first account created in a fresh project becomes admin automatically, once. After that, any admin can promote another account — so you can watch every creator’s stats from a second phone.',
     steps: [
       'Create the account first (app signup or Supabase → Authentication → Users → Add user).',
-      'Then check Table Editor → profiles: that row must have role = super_admin.',
-      'A one-shot marker in platform_settings (bootstrap_admin) prevents a second promotion — even if all profiles are deleted later.',
-      'To promote somebody later, sign in as Super Admin and use User Management, or run the SQL below in the SQL Editor.',
+      'Check Table Editor → profiles: the first row must have role = admin.',
+      'A one-shot marker in platform_settings (bootstrap_admin) prevents a second automatic promotion — even if all profiles are deleted later.',
+      'To promote somebody: sign in as an admin → Users & Usage → shield icon on that user → Make admin.',
+      'They then sign in on their own phone and see the same Users & Usage page with every creator’s stats. The shield icon also demotes them again.',
     ],
     code: {
       language: 'sql',
-      label: 'Promote an existing user (SQL Editor, service role)',
+      label: 'Or promote directly in the SQL Editor',
       content:
-        "UPDATE public.profiles\nSET role = 'super_admin'\nWHERE email = 'you@example.com';",
+        "UPDATE public.profiles\nSET role = 'admin'\nWHERE email = 'you@example.com';",
     },
   },
   {
@@ -147,9 +150,9 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
       'user management',
     ],
     summary:
-      'Super Admin → User Management. Suspending flips profiles.is_active to false, which instantly blocks every row and file through Row Level Security.',
+      'Admin → User Management. Suspending flips profiles.is_active to false, which instantly blocks every row and file through Row Level Security.',
     steps: [
-      'Open User Management (Super Admin only).',
+      'Open User Management (Admin only).',
       'Press the ban button on a user and confirm.',
       'Their app shows "Access revoked" and their session is invalidated as soon as the auth ban applies.',
       'For a hard ban that also invalidates existing tokens, deploy supabase/functions/admin-user-actions.',
@@ -171,7 +174,7 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
     summary:
       'User Management shows per-user totals and a platform breakdown (YouTube Shorts / TikTok / IG Reels / FB Reels) computed by the admin_user_usage() SQL function.',
     steps: [
-      'Sign in as Super Admin → User Management.',
+      'Sign in as Admin → User Management.',
       'Each card shows clips generated, published count, and per-platform numbers.',
       'Only aggregate counts are returned — connected account handles and tokens are never exposed to this view.',
     ],
@@ -310,11 +313,74 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
       'confirm email',
     ],
     summary:
-      'Passwords are hashed by Supabase and can never be read back — not by the app, not by the Super Admin, not by this assistant. They can only be reset.',
+      'Passwords are hashed by Supabase and can never be read back — not by the app, not by the Admin, not by this assistant. They can only be reset.',
     steps: [
       'Supabase dashboard → Authentication → Users → find the user → "Reset password" (or "Send magic link").',
       'If new accounts cannot sign in yet, check Authentication → Providers → Email: "Confirm email" must either be off or SMTP must be configured.',
-      'If the account shows as suspended, a Super Admin must restore it in User Management.',
+      'If the account shows as suspended, an Admin must restore it in User Management.',
+    ],
+  },
+  {
+    id: 'free-plan-limits',
+    title: 'Does CLIPVERSE work on the Supabase Free plan?',
+    keywords: [
+      'free plan', 'free tier', 'free supabase', 'no money', 'cost', 'pricing', 'paid plan',
+      'billing', 'credit card', 'quota', 'limits', '500 mb', '1 gb storage', 'upgrade',
+      'keep project awake', 'project paused', 'paused project',
+    ],
+    summary:
+      'Yes. Everything in CLIPVERSE fits the Free plan: 500 MB database, 1 GB file storage, 50 MB per file, 500,000 Edge Function calls and 2M realtime messages a month. No paid add-on is used.',
+    steps: [
+      'Free projects pause after 7 days without activity. Run the "Supabase keep-alive" GitHub Action daily to prevent it.',
+      'The Free plan has no automatic backups. Run the "Supabase backup" workflow weekly to keep a pg_dump artifact on GitHub.',
+      'Storage is the limit that runs out first: the worker deletes media older than clip_retention_days (7 by default) and keeps the clip row for analytics.',
+      'Uploads are rejected by a database trigger before the 1 GB bucket fills, so the project never gets restricted.',
+      'Do not enable Point-in-Time Recovery, read replicas, custom domains, log drains, branching or image transformations — those are paid and the app does not need them.',
+    ],
+    code: {
+      language: 'sql',
+      label: 'Current free-plan settings',
+      content:
+        "SELECT key, value FROM public.platform_settings\nWHERE key IN ('storage_budget_mb','per_user_storage_mb','clip_retention_days');",
+    },
+  },
+  {
+    id: 'storage-full',
+    title: 'Fix "storage is full" / upload rejected',
+    keywords: [
+      'storage full', 'quota exceeded', 'upload rejected', 'out of space', 'clip storage',
+      'delete old clips', 'storage usage', 'media expired', 'storage trigger',
+    ],
+    summary:
+      'Two independent caps protect the Free 1 GB bucket: per user (250 MB by default) and global (950 MB). Hitting either rejects the upload before Supabase restricts the project.',
+    steps: [
+      'Admin → Users & Usage shows the clip storage meter and per-user usage.',
+      'Delete clips you no longer need, or lower clip_retention_days so the worker sweeps sooner.',
+      'Raise per_user_storage_mb only if the global meter has room; never raise storage_budget_mb above 1000.',
+      '"Media expired — kept for analytics" means retention removed the video but kept the row; that is expected.',
+    ],
+    code: {
+      language: 'sql',
+      label: 'Free space immediately',
+      content:
+        "UPDATE public.platform_settings SET value = '2'::jsonb WHERE key = 'clip_retention_days';\n" +
+        "SELECT used_bytes, budget_bytes, object_count FROM public.admin_storage_usage();",
+    },
+  },
+  {
+    id: 'email-confirmation',
+    title: 'Users cannot confirm their email after signup',
+    keywords: [
+      'confirm email', 'email confirmation', 'confirmation link', 'no email', 'smtp',
+      'verification email', 'email not received', 'signup email', 'resend', 'brevo',
+    ],
+    summary:
+      "Supabase's built-in mail sender is rate limited to a couple of messages per hour and is meant for testing. With Confirm email on, real users often never get the link.",
+    steps: [
+      'Fastest free fix: Authentication → Providers → Email → turn "Confirm email" off. Accounts work immediately.',
+      'Production fix: Project Settings → Authentication → SMTP Settings, enable custom SMTP with a free provider (Resend, Brevo, Mailgun), then keep confirmation on.',
+      'Also confirm "Allow new users to sign up" is enabled, otherwise Create account fails with a signups-disabled error.',
+      'After changing either setting, existing unconfirmed accounts can sign in again once confirmed or once confirmation is disabled.',
     ],
   },
   {

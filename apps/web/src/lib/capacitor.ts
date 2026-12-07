@@ -9,7 +9,7 @@ export async function initCapacitorPlugins(userId?: string) {
 
   try {
     await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#0A0A0F' });
+    await StatusBar.setBackgroundColor({ color: '#08090A' });
   } catch {
     // StatusBar unavailable on some devices
   }

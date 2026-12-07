@@ -48,10 +48,10 @@ export async function requireAuthenticatedUser(req: Request, adminClient: Supaba
   return { user, profile };
 }
 
-export async function requireSuperAdmin(req: Request, adminClient: SupabaseClient) {
+export async function requireAdmin(req: Request, adminClient: SupabaseClient) {
   const ctx = await requireAuthenticatedUser(req, adminClient);
-  if (ctx.profile.role !== 'super_admin') {
-    throw new Response(JSON.stringify({ error: 'Forbidden: Super Admin access required' }), {
+  if (ctx.profile.role !== 'admin') {
+    throw new Response(JSON.stringify({ error: 'Forbidden: Admin access required' }), {
       status: 403,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

@@ -1,4 +1,4 @@
-import { corsHeaders, createAdminClient, requireAuthenticatedUser, requireSuperAdmin } from '../_shared/auth.ts';
+import { corsHeaders, createAdminClient, requireAuthenticatedUser, requireAdmin } from '../_shared/auth.ts';
 import { encryptSecret, decryptSecret, maskSecret } from '../_shared/crypto.ts';
 
 const ALLOWED_KEYS = new Set([
@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const { user: adminUser } = await requireSuperAdmin(req, adminClient);
+    const { user: adminUser } = await requireAdmin(req, adminClient);
 
     if (!encryptionKey || encryptionKey.length < 16) {
       return new Response(

@@ -46,7 +46,7 @@ function CopyButton({ value }: { value: string }) {
     <button
       type="button"
       onClick={copy}
-      className="flex items-center gap-1 text-[11px] font-medium text-text-muted hover:text-brand-purple-light transition-colors"
+      className="flex items-center gap-1 text-[11px] font-medium text-text-muted hover:text-brand-accent-soft transition-colors"
       aria-label="Copy snippet"
     >
       {copied ? <Check size={12} className="text-status-success" /> : <Copy size={12} />}
@@ -65,7 +65,7 @@ function AnswerBlock({ answer }: { answer: KnowledgeAnswer }) {
         <ol className="space-y-2">
           {answer.steps.map((step, index) => (
             <li key={index} className="flex gap-2 text-xs text-text-secondary leading-relaxed">
-              <span className="shrink-0 w-5 h-5 rounded-md bg-brand-purple/15 text-brand-purple-light text-[11px] font-bold flex items-center justify-center">
+              <span className="shrink-0 w-5 h-5 rounded-md bg-brand-accent/15 text-brand-accent-soft text-[11px] font-bold flex items-center justify-center">
                 {index + 1}
               </span>
               <span>{step}</span>
@@ -96,7 +96,7 @@ function AnswerBlock({ answer }: { answer: KnowledgeAnswer }) {
               href={link.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-purple-light hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-accent-soft hover:underline"
             >
               {link.label} <ExternalLink size={11} />
             </a>
@@ -233,7 +233,7 @@ export function SetupAssistant() {
                   <div
                     className={
                       message.role === 'user'
-                        ? 'max-w-[85%] rounded-2xl rounded-br-md bg-brand-purple/20 border border-brand-purple/25 px-3 py-2 text-xs text-text-primary leading-relaxed'
+                        ? 'max-w-[85%] rounded-2xl rounded-br-md bg-brand-accent/20 border border-brand-accent/25 px-3 py-2 text-xs text-text-primary leading-relaxed'
                         : 'max-w-[92%] rounded-2xl rounded-bl-md bg-bg-card border border-border-default px-3 py-3'
                     }
                   >
@@ -256,7 +256,7 @@ export function SetupAssistant() {
                       key={topic.id}
                       type="button"
                       onClick={() => ask(topic.title)}
-                      className="w-full text-left text-xs text-brand-purple-light bg-brand-purple/10 hover:bg-brand-purple/15 border border-brand-purple/20 rounded-xl px-3 py-2 transition-colors"
+                      className="w-full text-left text-xs text-brand-accent-soft bg-brand-accent/10 hover:bg-brand-accent/15 border border-brand-accent/20 rounded-xl px-3 py-2 transition-colors"
                     >
                       {topic.title}
                     </button>
@@ -288,7 +288,7 @@ export function SetupAssistant() {
                 <button
                   type="submit"
                   disabled={!input.trim()}
-                  className="p-2.5 rounded-xl bg-brand-purple text-white disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                  className="p-2.5 rounded-xl bg-brand-accent text-[#0A0B05] disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                   aria-label="Send question"
                 >
                   <Send size={16} />

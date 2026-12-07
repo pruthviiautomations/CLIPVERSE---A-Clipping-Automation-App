@@ -4,7 +4,7 @@ import { PageHeader, Section, Badge, EmptyState, LoadingSpinner } from '../compo
 import { useNotifications } from '../contexts/NotificationContext';
 
 const ICON_MAP: Record<string, React.ReactNode> = {
-  clip_generated: <Film size={16} className="text-brand-purple-light" />,
+  clip_generated: <Film size={16} className="text-brand-accent-soft" />,
   clip_published: <Send size={16} className="text-status-success" />,
   publish_failed: <AlertCircle size={16} className="text-status-error" />,
   process_failed: <AlertCircle size={16} className="text-status-error" />,
@@ -53,12 +53,12 @@ export function NotificationsPage() {
               key={notif.id}
               onClick={() => !notif.is_read && markAsRead(notif.id)}
               className={`card p-4 cursor-pointer transition-all hover:border-border-subtle ${
-                !notif.is_read ? 'border-brand-purple/30 bg-brand-purple/5' : ''
+                !notif.is_read ? 'border-brand-accent/30 bg-brand-accent/5' : ''
               }`}
             >
               <div className="flex items-start gap-3">
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                  !notif.is_read ? 'bg-brand-purple/10' : 'bg-bg-elevated'
+                  !notif.is_read ? 'bg-brand-accent/10' : 'bg-bg-elevated'
                 }`}>
                   {ICON_MAP[notif.type] || <Bell size={16} className="text-text-muted" />}
                 </div>
@@ -70,7 +70,7 @@ export function NotificationsPage() {
                   <p className="text-text-secondary text-xs leading-relaxed">{notif.message}</p>
                 </div>
                 {!notif.is_read && (
-                  <div className="w-2 h-2 rounded-full bg-brand-purple mt-1 shrink-0" />
+                  <div className="w-2 h-2 rounded-full bg-brand-accent mt-1 shrink-0" />
                 )}
               </div>
             </div>

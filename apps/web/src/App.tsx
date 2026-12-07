@@ -74,7 +74,7 @@ function AppRoutes() {
     );
   }
 
-  // A Super Admin can revoke access at any time; the profile is re-checked when
+  // An Admin can revoke access at any time; the profile is re-checked when
   // the app returns to the foreground so this cannot be bypassed by a stale cache.
   if (isRevoked) {
     return (
@@ -85,12 +85,12 @@ function AppRoutes() {
         </div>
         <h1 className="text-2xl font-bold text-text-primary mb-2 text-center">Access revoked</h1>
         <p className="text-text-secondary text-sm text-center max-w-sm leading-relaxed mb-1">
-          Your CLIPVERSE account has been suspended by the Super Admin.
+          Your CLIPVERSE account has been suspended by the Admin.
         </p>
         <p className="text-text-muted text-xs text-center max-w-sm leading-relaxed mb-6">
           {profile?.suspended_reason
             ? `Reason: ${profile.suspended_reason}`
-            : 'Contact the Super Admin if you believe this is a mistake. Your clips and data are kept.'}
+            : 'Contact the Admin if you believe this is a mistake. Your clips and data are kept.'}
         </p>
         <button onClick={signOut} className="btn-secondary px-6">
           <LogOut size={16} /> Sign Out
@@ -119,7 +119,7 @@ function AppRoutes() {
           <Route path="/engines" element={<ClippingEnginesPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          {profile?.role === 'super_admin' && (
+          {profile?.role === 'admin' && (
             <Route path="/users" element={<UserManagementPage />} />
           )}
           <Route path="/connections" element={<ConnectionsPage />} />

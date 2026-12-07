@@ -99,10 +99,10 @@ export function DiscoverPage() {
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
+                    className={`px-4 py-2 rounded-pill text-sm font-medium capitalize transition-colors border ${
                       category === cat
-                        ? 'bg-brand-purple text-white'
-                        : 'bg-bg-elevated text-text-secondary hover:bg-bg-hover'
+                        ? 'bg-brand-accent/[0.10] border-brand-accent text-brand-accent'
+                        : 'bg-transparent border-border-strong/80 text-text-secondary hover:bg-bg-hover'
                     }`}
                   >
                     {cat === 'gta6' ? 'GTA 6' : cat}

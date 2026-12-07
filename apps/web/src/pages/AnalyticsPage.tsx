@@ -27,7 +27,7 @@ const PLATFORM_LABELS: Record<string, string> = {
   facebook_reels: 'FB Reels',
 };
 
-const COLORS = ['#7C3AED', '#3B82F6', '#06B6D4', '#EC4899'];
+const COLORS = ['#C6F63C', '#5B8DEF', '#06B6D4', '#EC4899'];
 
 export function AnalyticsPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -150,14 +150,14 @@ export function AnalyticsPage() {
             <div className="card p-4">
               <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={weeklyData} barSize={12}>
-                  <XAxis dataKey="day" stroke="#64748B" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis stroke="#64748B" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <XAxis dataKey="day" stroke="#71717A" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis stroke="#71717A" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#1A1A26', border: '1px solid #252538', borderRadius: '12px', fontSize: '12px' }}
-                    labelStyle={{ color: '#94A3B8' }}
+                    contentStyle={{ backgroundColor: '#101112', border: '1px solid #1E2022', borderRadius: '12px', fontSize: '12px' }}
+                    labelStyle={{ color: '#A1A1AA' }}
                   />
-                  <Bar dataKey="views" fill="#7C3AED" radius={[4, 4, 0, 0]} name="Views" />
-                  <Bar dataKey="engagement" fill="#3B82F6" radius={[4, 4, 0, 0]} name="Engagement" />
+                  <Bar dataKey="views" fill="#C6F63C" radius={[4, 4, 0, 0]} name="Views" />
+                  <Bar dataKey="engagement" fill="#5B8DEF" radius={[4, 4, 0, 0]} name="Engagement" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -208,9 +208,9 @@ export function AnalyticsPage() {
                       ))}
                     </Pie>
                     <Legend iconType="circle" iconSize={8}
-                      formatter={(value) => <span style={{ color: '#94A3B8', fontSize: '12px' }}>{value}</span>} />
+                      formatter={(value) => <span style={{ color: '#A1A1AA', fontSize: '12px' }}>{value}</span>} />
                     <Tooltip
-                      contentStyle={{ backgroundColor: '#1A1A26', border: '1px solid #252538', borderRadius: '12px', fontSize: '12px' }}
+                      contentStyle={{ backgroundColor: '#101112', border: '1px solid #1E2022', borderRadius: '12px', fontSize: '12px' }}
                     />
                   </PieChart>
                 </ResponsiveContainer>

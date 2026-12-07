@@ -1,4 +1,4 @@
-import { corsHeaders, createAdminClient, requireSuperAdmin } from '../_shared/auth.ts';
+import { corsHeaders, createAdminClient, requireAdmin } from '../_shared/auth.ts';
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
@@ -7,11 +7,11 @@ Deno.serve(async (req: Request) => {
 
   try {
     const adminClient = createAdminClient();
-    const { user: adminUser } = await requireSuperAdmin(req, adminClient);
+    const { user: adminUser } = await requireAdmin(req, adminClient);
 
     const body = await req.json();
     const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
-    const role = body?.role === 'super_admin' ? 'super_admin' : 'creator';
+    const role = body?.role === 'admin' ? 'admin' : 'creator';
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return new Response(JSON.stringify({ error: 'Valid email address is required' }), {

@@ -1,7 +1,7 @@
-import { corsHeaders, createAdminClient, requireSuperAdmin } from '../_shared/auth.ts';
+import { corsHeaders, createAdminClient, requireAdmin } from '../_shared/auth.ts';
 
 /**
- * Super Admin account control.
+ * Admin account control.
  *
  * Revoking access is a two-part operation on purpose:
  *   1. `profiles.is_active = false` -> RLS immediately hides every row, and the
@@ -19,7 +19,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const adminClient = createAdminClient();
-    const { user: adminUser } = await requireSuperAdmin(req, adminClient);
+    const { user: adminUser } = await requireAdmin(req, adminClient);
 
     const body = await req.json();
     const userId = typeof body?.userId === 'string' ? body.userId.trim() : '';
@@ -60,16 +60,16 @@ Deno.serve(async (req: Request) => {
     }
 
     // Friendly pre-check; the database trigger is the authoritative guard.
-    if (target.role === 'super_admin' && target.is_active && (action === 'suspend' || action === 'delete')) {
+    if (target.role === 'admin' && target.is_active && (action === 'suspend' || action === 'delete')) {
       const { count } = await adminClient
         .from('profiles')
         .select('id', { count: 'exact', head: true })
-        .eq('role', 'super_admin')
+        .eq('role', 'admin')
         .eq('is_active', true);
 
       if ((count ?? 0) <= 1) {
         return new Response(
-          JSON.stringify({ error: 'Cannot remove the last active Super Admin' }),
+          JSON.stringify({ error: 'Cannot remove the last active Admin' }),
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }

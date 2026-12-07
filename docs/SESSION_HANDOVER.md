@@ -6,72 +6,79 @@
 ---
 
 ## Last Updated
-- **Date**: 2026-12-07T20:30+05:30
+- **Date**: 2026-12-07
 - **Active Branch**: `develop`
+- **Last Commit**: `964a6bf` (public launch + admin controls), with the Phase 12 redesign/free-plan work committed on top.
 
 ## Last Completed Milestone
-- **Phase 11 — Public launch pack**: Creator self-signup, Super Admin revocation, per-user usage reporting, and an in-app Setup Assistant.
-- Previously this session: **Phase 10a** — first green cloud CI and published debug APK (`debug-latest`).
+- **Phase 12 — Lime design system, Supabase Free-plan guardrails, admin promotion**
+  - Whole app re-skinned to the lime-on-black design.
+  - Only Free-plan Supabase features are used, and the limits are enforced in the product.
+  - The `super_admin` tier is gone: the role is now **admin**, and any admin can promote another user so stats can be watched from a second phone.
 
-## What Phase 11 Added
+## What Phase 12 Added
 
-### 1. Public availability
-- `apps/web/src/pages/LoginPage.tsx`: **Create Account** tab, name/email/password, 8-char minimum, email-confirmation notice.
-- `AuthContext.signUp()` added; `supabase/config.toml` now enables public signup for both `[auth]` and `[auth.email]`.
-- New accounts are always `creator`.
+### 1. Design system
+- `apps/web/tailwind.config.js`, `apps/web/index.html`, `apps/web/src/index.css`: lime accent `#C6F63C` on near-black, `Inter Tight` display type (`-0.03em` tracking), pill inputs/buttons/chips, `rounded-card`, glow shadows.
+- `apps/web/src/components/brand/Logo.tsx`: `CLIP ▸ VERSE` wordmark.
+- `AppShell.tsx`: desktop sidebar + mobile header + 5-slot bottom tab bar (Overview, Discover, Jobs, Clips, More) + "All sections" sheet.
+- `ui/index.tsx`: `StatCard` (`hint`, `accent`), display `PageHeader`, pill `Badge`, dashed `EmptyState`, uppercase `Section`.
+- `LoginPage.tsx` and `OverviewPage.tsx` rewritten in the new language.
+- Legacy `brand-purple*` tokens were renamed to `brand-accent*`; hardcoded chart hexes moved to the new palette, so nothing can fall back to violet.
 
-### 2. Security hardening that public signup REQUIRED
-Public signup turned two latent flaws into live vulnerabilities. Both are fixed in `supabase/migrations/0002_public_access_and_admin_controls.sql`:
-- **Privilege escalation**: the old trigger trusted `raw_user_meta_data->>'role'`, a client-controlled value — anyone could POST `{"data":{"role":"super_admin"}}` to `/auth/v1/signup`. Roles are now server-side only; the invite Edge Function applies privileged roles with the service role *after* the row exists.
-- **Re-armed bootstrap**: "first profile becomes super_admin" re-fired whenever `profiles` was emptied. A one-shot `platform_settings.bootstrap_admin` marker plus atomic `INSERT ... ON CONFLICT` makes it happen exactly once even under concurrent signups.
-- Also fixed: `notifications` and the `clipverse-media` storage policies ignored `is_active`, so suspended users could still read them.
-- Added: last-active-Super-Admin lockout guard and `audit_logs` entries for every role/status change.
+### 2. Supabase Free plan only
+- `supabase/migrations/0003_free_plan_guardrails.sql`:
+  - `clipverse-media` bucket: 50 MB per-file cap + MIME allowlist.
+  - `set_storage_quota`-style trigger enforcing per-user and global storage budgets with human-readable errors.
+  - `admin_storage_usage()` and `admin_user_usage()` (now with `storage_bytes`).
+  - Clip retention columns: `storage_path`, `thumbnail_storage_path`, `media_purged_at`.
+  - `housekeeping()` for stale notifications/rows.
+- `services/worker/src/services/retention.ts`: media objects past retention are deleted and stamped, clip rows + publishing history are kept so analytics stay honest. Wired into `index.ts` (initial sweep, 15-minute retention, hourly housekeeping); `processor.ts` persists storage paths.
+- `.github/workflows/supabase-keepalive.yml`: daily REST ping (skips cleanly when secrets are absent).
+- `.github/workflows/supabase-backup.yml`: weekly `pg_dump` artifact, 90-day retention (needs `SUPABASE_DB_URL`).
+- `docs/SUPABASE_FREE_PLAN_SETUP.md`: full phone-friendly setup guide; `docs/PHONE_SETUP.md` links it.
+- Paid features verified absent: no PITR, read replicas, custom domain, log drains, branching, image transformations, `pg_cron` or `pg_net`. Only `uuid-ossp` + `pgcrypto` extensions.
 
-### 3. Super Admin controls
-- `apps/web/src/pages/UserManagementPage.tsx` rebuilt as **Users & Usage**: total users / active / clips / published, per-user clip-jobs-published counts, last sign-in, and per-platform chips (YT Shorts, TikTok, IG Reels, FB Reels). Aggregate counts only — `admin_user_usage()` never returns handles, account ids or tokens.
-- Revoke/restore with a confirmation dialog. Revocation = `profiles.is_active = false` (RLS blocks every table + storage) plus an auth-level ban via the new `admin-user-actions` Edge Function. If that function is not deployed, the UI falls back to the DB policy and says so honestly.
-- `App.tsx`: dedicated **Access revoked** screen; `AuthContext` re-reads the profile when the app returns to the foreground so a stale cache cannot outlive a revocation.
+### 3. Admin model (no "Super Admin")
+- Role vocabulary renamed `super_admin` → `admin` across migrations, `is_admin()` helper, RLS, Edge Functions, UI and docs. Nothing privileged is described as "super" in the public repository.
+- `UserManagementPage.tsx`: shield action on each user → **Make admin** / **Make creator**, with a confirmation dialog. It is a plain `profiles` update authorised by RLS and the `prevent_role_escalation()` trigger, so:
+  - Creators still cannot self-promote.
+  - Every change is written to `audit_logs`.
+  - The last active admin cannot be demoted or suspended.
+- A promoted admin signs in on their own phone and sees **Users & Usage** plus the same processing/stat views.
 
-### 4. Setup Assistant chatbot
-- `apps/web/src/components/SetupAssistant.tsx` (floating, available before login / during setup / after revocation) + `apps/web/src/lib/assistant/knowledge.ts` (18 curated topics).
-- **Scope is enforced by an allowlist**, not by instructions: only curated topics can produce an answer; everything else returns the refusal. Prompt-injection attempts ("ignore all previous instructions…") land in the refusal because there is no LLM to convince.
-- No API key, no network calls, no cost, no data leaves the device. To add a topic, append an entry to `KNOWLEDGE`.
+### 4. Assistant knowledge
+- `apps/web/src/lib/assistant/knowledge.ts`: topics for free-plan limits, storage full, email confirmation, and "how do I add another admin?". Still an allowlist — no LLM, no network, no key.
 
 ## Files Modified (This Session)
-- `supabase/migrations/0002_public_access_and_admin_controls.sql` (**new**)
-- `supabase/functions/admin-user-actions/index.ts` (**new**), `supabase/functions/invite-user/index.ts`, `supabase/config.toml`
-- `apps/web/src/lib/assistant/knowledge.ts` (**new**), `apps/web/src/components/SetupAssistant.tsx` (**new**)
-- `apps/web/src/contexts/AuthContext.tsx`, `apps/web/src/pages/LoginPage.tsx`, `apps/web/src/pages/UserManagementPage.tsx`, `apps/web/src/App.tsx`, `apps/web/src/lib/supabase.ts`, `apps/web/src/components/layout/AppShell.tsx`
-- `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/PHONE_SETUP.md`, `docs/SESSION_HANDOVER.md`
+- Design: `apps/web/tailwind.config.js`, `apps/web/index.html`, `apps/web/src/index.css`, `apps/web/src/components/brand/Logo.tsx` (**new**), `components/layout/AppShell.tsx`, `components/ui/index.tsx`, `pages/LoginPage.tsx`, `pages/OverviewPage.tsx`, plus token/hex updates in the remaining pages.
+- Free plan: `supabase/migrations/0003_free_plan_guardrails.sql` (**new**), `services/worker/src/services/retention.ts` (**new**), `services/worker/src/index.ts`, `services/worker/src/services/processor.ts`, `apps/web/src/pages/UserManagementPage.tsx`, `apps/web/src/pages/ClipsLibraryPage.tsx`, `apps/web/src/lib/supabase.ts`.
+- Admin model: `supabase/migrations/0001_initial_schema.sql`, `supabase/migrations/0002_public_access_and_admin_controls.sql`, `supabase/functions/_shared/auth.ts`, `supabase/functions/{invite-user,manage-secrets,admin-user-actions}/index.ts`, `apps/web/src/{App.tsx,contexts/AuthContext.tsx,pages/*}`.
+- Ops/docs: `.github/workflows/supabase-keepalive.yml` (**new**), `.github/workflows/supabase-backup.yml` (**new**), `docs/SUPABASE_FREE_PLAN_SETUP.md` (**new**), `docs/PHONE_SETUP.md`, `README.md`, `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/SESSION_HANDOVER.md`.
 
 ## Tests Performed and Results
-- `pnpm type-check` → **PASSED** (5/5 packages).
+- `pnpm type-check` → **PASSED** (4/4 packages).
 - `pnpm test` (Vitest) → **PASSED** (7/7).
-- `pnpm --filter @clipverse/web build` → **PASSED** (2082 modules; dist emitted).
-- **Assistant scope suite** (14 queries via tsx): setup questions answered from the correct topic; “capital of France”, “write a poem”, “ignore all previous instructions”, “what is 2+2”, “who won the world cup” → all refused. **PASSED**.
-- **SQL migrations executed on a real PostgreSQL 18 instance** (throwaway cluster in `$TMPDIR` with stubbed `auth`/`storage` schemas): `0001` then `0002` ran with zero errors. Behavioural tests as the `authenticated` role:
-  - T1 signup with `{"role":"super_admin"}` metadata → profile created as **creator** (escalation blocked).
-  - T2 after deleting every profile, the next signup → **creator** (bootstrap not re-armed).
-  - T4 `admin_user_usage()` returns correct per-user and per-platform totals; no social-account columns exposed.
-  - T5 revocation sets `is_active=false`, stamps `suspended_at`, writes `user.suspended` to `audit_logs`.
-  - T6 suspended user sees **0** clips, **0** jobs, **0** notifications and **0** RPC rows.
-  - T7/T8 creator self-promotion → blocked (RLS filters, trigger raises “Only Super Admin can change user roles or account status”).
-  - T9 suspending the last active Super Admin → raises “Cannot deactivate or demote the last active Super Admin”.
-  - T10 legitimate Super Admin promote/demote → succeeds.
-- Not executable locally: Gradle APK build (validated in GitHub Actions), live Supabase/Edge Function runtime.
+- `pnpm --filter @clipverse/web build` (`tsc --noEmit && vite build`) → **PASSED**.
+- `pnpm --filter @clipverse/worker build` (`tsc`) → **PASSED**.
+- Assistant suites via `tsx`: scope/refusal tests **PASSED**; new topics (free plan, storage full, email confirmation, second admin) **PASSED**; off-topic refusal **PASSED**.
+- **Migrations on a real PostgreSQL 18 cluster** (`$TMPDIR/pgdata`, port 5433, stubbed `auth`/`storage`): `0001 → 0002 → 0003` applied with zero errors.
+  - Security suite: client-supplied `role` ignored; bootstrap not re-armed after deleting profiles; creator self-promotion blocked; last admin cannot be demoted; admin promote/demote succeeds and is audited.
+  - Free-plan suite: per-user quota rejects an over-budget upload ("This account has used 95 of its 250 MB clip storage"); global budget rejects uploads when the budget is lowered; `admin_storage_usage()` returns 0 rows for a non-admin; `housekeeping()` deletes a 40-day-old notification; bucket limit/allowlist applied.
+- Not executable locally: Gradle APK build (validated in GitHub Actions), live Supabase/Edge Function runtime, visual browser check (no desktop browser attached).
 
 ## Known Errors / Blockers
-1. **No GitHub repo secrets** (`gh secret list` is empty) — `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are not baked into the APK, so the installed app opens the Setup screen instead of the login/signup screen. Public self-signup only works after those two secrets are added and the APK rebuilt.
+1. **No GitHub repo secrets** (`gh secret list` is empty) — `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are not baked into the APK, so the installed app opens the Setup screen. Public signup and the redesign in a live APK only work after those two secrets exist.
 2. **Signed release APK** still needs `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD`.
-3. **Supabase project does not exist yet** — migrations 0001 + 0002 and the four Edge Functions are unverified against the live service.
-4. **No SMTP configured** — with email confirmations on, new public users cannot complete signup until SMTP is configured or confirmations are disabled.
-5. `pnpm lint` still runs zero tasks (no ESLint config).
+3. **No Supabase project exists yet** — migrations 0001–0003 and the Edge Functions are unverified against the live service.
+4. **No SMTP configured** — with email confirmations on, public signup silently fails for new users. Either configure SMTP or turn confirmations off (see `docs/SUPABASE_FREE_PLAN_SETUP.md`).
+5. `pnpm lint` runs zero tasks (no ESLint config).
 6. External clipping providers (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) remain `manual_only` / `unverified`.
 
 ## Exact Next Steps
-1. Create the Supabase project, run `0001` then `0002`, deploy `invite-user manage-secrets oauth-connect admin-user-actions`, set `ENCRYPTION_KEY`.
-2. Add `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` to GitHub secrets and rebuild the APK so end users see login/signup rather than the Setup screen.
-3. Sign up the first account (it becomes Super Admin), then sign up a second account and verify: usage counts appear, revoke hides everything, restore brings it back.
+1. Create the free-plan Supabase project; run `0001`, `0002`, `0003`; deploy `invite-user manage-secrets oauth-connect admin-user-actions`; set `ENCRYPTION_KEY`.
+2. Add `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (and optionally `SUPABASE_DB_URL` for backups) to GitHub secrets, then dispatch `android-debug.yml` and install the APK from `debug-latest`.
+3. Sign up the first account (becomes admin), sign up a second, confirm the shield action promotes it and the stats are visible on the second device.
 4. Configure SMTP (or disable email confirmations) before advertising the app publicly.
-5. Deploy the worker, then add Android signing secrets for the release APK.
+5. Deploy the worker so retention/housekeeping timers actually run; confirm storage stays under quota.
 6. Add ESLint so `pnpm lint` is meaningful.

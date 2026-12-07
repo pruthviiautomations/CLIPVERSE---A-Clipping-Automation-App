@@ -8,16 +8,16 @@
 --   1. CLIPVERSE is now publicly available (open signup), so the previous
 --      `handle_new_user()` trigger became a privilege-escalation hole: it read
 --      `raw_user_meta_data->>'role'` from a value the CLIENT controls, meaning
---      anyone could POST {"data":{"role":"super_admin"}} to /auth/v1/signup and
+--      anyone could POST {"data":{"role":"admin"}} to /auth/v1/signup and
 --      self-promote. Role assignment is now server-side only.
---   2. The old "first profile becomes super_admin" rule re-armed itself after
+--   2. The old "first profile becomes admin" rule re-armed itself after
 --      the profiles table was emptied (delete every user -> next registrant is
 --      admin). A one-shot `bootstrap_admin` marker now makes it happen once.
---   3. Super Admin needs to revoke access at any time and see per-user usage.
+--   3. Admin needs to revoke access at any time and see per-user usage.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- 1. Platform settings: one-shot bootstrap bookkeeping (Super Admin only)
+-- 1. Platform settings: one-shot bootstrap bookkeeping (Admin only)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.platform_settings (
   key TEXT PRIMARY KEY,
@@ -29,8 +29,8 @@ ALTER TABLE public.platform_settings ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "platform_settings_admin" ON public.platform_settings;
 CREATE POLICY "platform_settings_admin" ON public.platform_settings FOR ALL
-  USING (public.is_super_admin())
-  WITH CHECK (public.is_super_admin());
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
 
 -- ----------------------------------------------------------------------------
 -- 2. Suspension audit columns
@@ -57,12 +57,12 @@ DECLARE
 BEGIN
   v_email := COALESCE(NEW.email, NEW.id::text || '@unknown.local');
 
-  SELECT EXISTS (SELECT 1 FROM public.profiles WHERE role = 'super_admin') INTO v_has_admin;
+  SELECT EXISTS (SELECT 1 FROM public.profiles WHERE role = 'admin') INTO v_has_admin;
   SELECT EXISTS (SELECT 1 FROM public.platform_settings WHERE key = 'bootstrap_admin') INTO v_bootstrapped;
 
   IF NOT v_has_admin AND NOT v_bootstrapped THEN
     -- INSERT is atomic: under concurrent signups only one caller wins the row,
-    -- so exactly one user becomes the bootstrap Super Admin.
+    -- so exactly one user becomes the bootstrap Admin.
     INSERT INTO public.platform_settings (key, value)
     VALUES (
       'bootstrap_admin',
@@ -74,7 +74,7 @@ BEGIN
     FROM public.platform_settings WHERE key = 'bootstrap_admin';
 
     IF v_bootstrap_id = NEW.id THEN
-      v_role := 'super_admin';
+      v_role := 'admin';
     END IF;
   END IF;
 
@@ -105,8 +105,8 @@ CREATE TRIGGER on_auth_user_created
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- ----------------------------------------------------------------------------
--- 4. Guard rails: only Super Admin (or service role) may change role/status,
---    the last active Super Admin cannot be removed, and changes are audited.
+-- 4. Guard rails: only Admin (or service role) may change role/status,
+--    the last active Admin cannot be removed, and changes are audited.
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.prevent_role_escalation()
 RETURNS TRIGGER
@@ -118,18 +118,18 @@ DECLARE
   v_is_service_role BOOLEAN := COALESCE(current_setting('role', TRUE), '') = 'service_role';
 BEGIN
   IF NEW.role IS DISTINCT FROM OLD.role OR NEW.is_active IS DISTINCT FROM OLD.is_active THEN
-    IF NOT (public.is_super_admin() OR v_is_service_role) THEN
-      RAISE EXCEPTION 'Only Super Admin can change user roles or account status';
+    IF NOT (public.is_admin() OR v_is_service_role) THEN
+      RAISE EXCEPTION 'Only an admin can change user roles or account status';
     END IF;
 
     -- Never allow the platform to be locked out of its own administration.
-    IF (OLD.role = 'super_admin' AND OLD.is_active)
-       AND (NEW.role <> 'super_admin' OR NEW.is_active = FALSE) THEN
+    IF (OLD.role = 'admin' AND OLD.is_active)
+       AND (NEW.role <> 'admin' OR NEW.is_active = FALSE) THEN
       IF NOT EXISTS (
         SELECT 1 FROM public.profiles
-        WHERE id <> OLD.id AND role = 'super_admin' AND is_active
+        WHERE id <> OLD.id AND role = 'admin' AND is_active
       ) THEN
-        RAISE EXCEPTION 'Cannot deactivate or demote the last active Super Admin';
+        RAISE EXCEPTION 'Cannot deactivate or demote the last active Admin';
       END IF;
     END IF;
 
@@ -185,7 +185,7 @@ CREATE POLICY "media_owner_read" ON storage.objects FOR SELECT
     bucket_id = 'clipverse-media'
     AND (
       (auth.uid()::text = (storage.foldername(name))[1] AND public.is_active_user())
-      OR public.is_super_admin()
+      OR public.is_admin()
     )
   );
 
@@ -195,12 +195,12 @@ CREATE POLICY "media_owner_insert" ON storage.objects FOR INSERT
     bucket_id = 'clipverse-media'
     AND (
       (auth.uid()::text = (storage.foldername(name))[1] AND public.is_active_user())
-      OR public.is_super_admin()
+      OR public.is_admin()
     )
   );
 
 -- ----------------------------------------------------------------------------
--- 6. Super Admin usage reporting.
+-- 6. Admin usage reporting.
 --    Returns aggregate counts only: total clips generated, jobs, published
 --    clips, and a per-PLATFORM breakdown. Social account identities, handles,
 --    and tokens are never exposed by this function.
@@ -271,9 +271,9 @@ AS $$
     FROM public.publishing_jobs
     GROUP BY owner_id
   ) pub ON pub.owner_id = p.id
-  -- Defense in depth: the caller must be an active Super Admin, even if a
+  -- Defense in depth: the caller must be an active Admin, even if a
   -- future RPC grant is loosened by mistake.
-  WHERE public.is_super_admin()
+  WHERE public.is_admin()
   ORDER BY COALESCE(c.clips_total, 0) DESC, p.created_at DESC;
 $$;
 
@@ -281,7 +281,7 @@ REVOKE ALL ON FUNCTION public.admin_user_usage() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.admin_user_usage() TO authenticated;
 
 -- ----------------------------------------------------------------------------
--- 7. Platform-wide totals for the Super Admin dashboard (single round trip)
+-- 7. Platform-wide totals for the Admin dashboard (single round trip)
 -- ----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.admin_platform_totals()
 RETURNS TABLE (
@@ -308,7 +308,7 @@ AS $$
     (SELECT COUNT(*) FROM public.publishing_jobs WHERE status = 'published' AND platform = 'tiktok'),
     (SELECT COUNT(*) FROM public.publishing_jobs WHERE status = 'published' AND platform = 'instagram_reels'),
     (SELECT COUNT(*) FROM public.publishing_jobs WHERE status = 'published' AND platform = 'facebook_reels')
-  WHERE public.is_super_admin();
+  WHERE public.is_admin();
 $$;
 
 REVOKE ALL ON FUNCTION public.admin_platform_totals() FROM PUBLIC;

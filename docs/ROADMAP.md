@@ -20,7 +20,7 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 | Phase 1 | Monorepo Scaffolding (`pnpm` + `Turborepo` + `packages/shared`) | Implemented |
 | Phase 2 | Android-Compatible React + Vite + Capacitor App (14 Screens + Connections Manager) | Implemented (Awaiting Cloud Build) |
 | Phase 3 | Supabase PostgreSQL Schema, Auth, Storage & Edge Functions | Implemented (Awaiting Supabase Deployment) |
-| Phase 4 | Super Admin & Creator RBAC + PostgreSQL RLS + Audit Logs | Implemented — public signup, revocation, usage reporting (Phase 11) |
+| Phase 4 | Admin & Creator RBAC + PostgreSQL RLS + Audit Logs | Implemented — public signup, revocation, usage reporting (Phase 11) |
 | Phase 5 | Modular Clipping Engine Adapters (`Native`, `OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) | Implemented (External APIs Blocked/Unverified) |
 | Phase 6 | 24/7 Cloud Video Processing Worker, Discovery, Retries & `Dockerfile` | Implemented (Awaiting Cloud Worker Host) |
 | Phase 7 | Social Publishing Adapters (`YouTube Shorts`, `TikTok`, `Instagram Reels`, `Facebook Reels`) | Implemented (Awaiting OAuth App Approvals) |
@@ -28,6 +28,7 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 | Phase 9 | GitHub Actions CI, Debug APK & Signed Release APK Workflows | Implemented & Executed on `develop` (Debug APK published) |
 | Phase 10 | Live Cloud Testing, Gradle APK Verification & GitHub Release Delivery | In Progress — Debug APK verified; Release APK awaiting signing secrets |
 | Phase 11 | Public Launch: self-signup, admin revocation, per-user usage, in-app setup assistant | Implemented (Awaiting Supabase secrets to enable in a live APK) |
+| Phase 12 | Lime-on-black redesign + Supabase Free-plan guardrails + admin promotion | Implemented — 0003, retention worker, keep-alive/backup workflows, admin role grant |
 
 ---
 
@@ -39,7 +40,8 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/PHONE_SETUP.md`, `docs/SESSION_HANDOVER.md`, `CHANGELOG.md`
 
 ### 2. Android Mobile Control Center (`apps/web`)
-- [x] Dark theme UI (`#0A0A0F` / `#12121A`), responsive mobile-first navigation (`AppShell.tsx`)
+- [x] Lime-on-black design system: `#C6F63C` accent, near-black surfaces, `Inter Tight` display type, pill controls, glowing cards (`tailwind.config.js`, `index.css`)
+- [x] Responsive mobile-first navigation: desktop sidebar + mobile bottom tab bar with an "All sections" sheet (`AppShell.tsx`)
 - [x] All 13 primary screens + Setup & Login + AI-Assisted Connections Manager (`ConnectionsPage.tsx`)
 - [x] Capacitor 7 config (`capacitor.config.json`) + native StatusBar, Network offline banner, Push Registration (`src/lib/capacitor.ts`)
 - [x] Cloud Vite build + Capacitor sync + Gradle APK artifact verification (GitHub Actions, green)
@@ -54,11 +56,21 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 
 ### 3b. Public Launch & Admin Controls (Phase 11)
 - [x] Creator self-signup with email-confirmation handling (`LoginPage` Create Account tab)
-- [x] Super Admin revoke/restore access (`UserManagementPage` + RLS + optional auth-level ban)
+- [x] Admin revoke/restore access (`UserManagementPage` + RLS + optional auth-level ban)
 - [x] Per-user usage: clips generated, jobs, published, platform breakdown (no account identities)
+- [x] Admin promotion: an active admin can grant/revoke admin for another user from **Users & Usage**, so platform stats can be viewed from a second phone (audited, last-admin guard)
 - [x] "Access revoked" screen; profile re-checked when the app returns to the foreground
 - [x] In-app Setup Assistant chatbot, restricted to CLIPVERSE setup/troubleshooting (allowlist knowledge base, no LLM, no API key)
 - [ ] Live end-to-end test with a real Supabase project and two accounts
+
+### 3c. Supabase Free-plan Compliance (Phase 12)
+- [x] `0003_free_plan_guardrails.sql`: 50 MB/file bucket cap + MIME allowlist, per-user and global storage quotas, `admin_storage_usage()`, retention columns, `housekeeping()`
+- [x] Worker retention sweep (15 min) + DB housekeeping (hourly); media deleted, analytics rows kept
+- [x] Storage meter and per-user `storage_bytes` in **Users & Usage**
+- [x] `.github/workflows/supabase-keepalive.yml` (daily REST ping) and `.github/workflows/supabase-backup.yml` (weekly `pg_dump` artifact)
+- [x] `docs/SUPABASE_FREE_PLAN_SETUP.md` and phone-friendly `docs/PHONE_SETUP.md`
+- [x] No paid features used anywhere: no PITR, read replicas, pg_cron, pg_net, image transformations, custom domain, log drains or branching
+- [ ] Live verification against a real free-plan project (awaiting owner credentials)
 
 ### 4. Cloud Video Worker (`services/worker`)
 - [x] `NativeClippingEngine`: FFmpeg audio extraction, Whisper transcription, GPT-4o highlight detection, 9:16 crop, loudnorm audio, SRT captions, watermark, thumbnail, SHA-256 deduplication

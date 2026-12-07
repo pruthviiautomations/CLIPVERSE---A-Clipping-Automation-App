@@ -158,6 +158,10 @@ export async function processNextPendingJob(
           description: artifact.highlight.summary,
           storage_url: clipSigned?.signedUrl || clipStoragePath,
           thumbnail_url: thumbSigned?.signedUrl || thumbStoragePath,
+          // Persisted explicitly so the free-plan retention sweep can delete the
+          // objects later instead of guessing at a signed URL.
+          storage_path: clipStoragePath,
+          thumbnail_storage_path: thumbStoragePath,
           duration_seconds: artifact.durationSeconds,
           hook_score: artifact.highlight.hookScore,
           virality_score: artifact.highlight.viralityScore,

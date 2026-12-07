@@ -100,8 +100,8 @@ export function ClipsLibraryPage() {
       <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
         {FILTERS.map(f => (
           <button key={f} onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
-              filter === f ? 'bg-brand-purple text-white' : 'bg-bg-card text-text-secondary hover:bg-bg-hover'
+            className={`px-4 py-2 rounded-pill text-sm font-medium capitalize whitespace-nowrap transition-colors border ${
+              filter === f ? 'bg-brand-accent/[0.10] border-brand-accent text-brand-accent' : 'bg-transparent border-border-strong/80 text-text-secondary hover:bg-bg-hover'
             }`}>
             {f} ({f === 'all' ? clips.length : clips.filter(c => c.status === f).length})
           </button>
@@ -151,6 +151,11 @@ export function ClipsLibraryPage() {
                       <a href={clip.storage_url} target="_blank" rel="noopener noreferrer" className="btn-secondary py-1.5 px-3 text-xs">
                         <Download size={12} /> Download
                       </a>
+                    )}
+                    {!clip.storage_url && (
+                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-pill border border-border-default bg-bg-elevated text-text-muted text-[11px]">
+                        Media expired — kept for analytics
+                      </span>
                     )}
                   </div>
                 </div>

@@ -7,57 +7,72 @@ export default {
   theme: {
     extend: {
       colors: {
-        // CLIPVERSE dark theme palette
+        // CLIPVERSE — lime on near-black. The accent is deliberately the only
+        // saturated colour in the UI, so status colours stay meaningful.
         bg: {
-          primary: '#0A0A0F',
-          secondary: '#12121A',
-          card: '#1A1A26',
-          elevated: '#1E1E2E',
-          hover: '#252538',
+          primary: '#08090A',
+          secondary: '#0C0D0E',
+          card: '#101112',
+          elevated: '#16181A',
+          hover: '#1C1F21',
         },
         brand: {
-          purple: '#7C3AED',
-          'purple-light': '#9D5CF5',
-          'purple-dark': '#5B21B6',
-          blue: '#3B82F6',
-          cyan: '#06B6D4',
-          pink: '#EC4899',
+          accent: '#C6F63C',
+          'accent-soft': '#DCFF7A',
+          'accent-strong': '#9FCC1F',
+          // Backwards-compatible aliases: older components still ask for
+          // "purple" and must resolve to the lime accent, never to violet.
+          purple: '#C6F63C',
+          'purple-light': '#DCFF7A',
+          'purple-dark': '#9FCC1F',
+          lime: '#C6F63C',
+          blue: '#5B8DEF',
+          cyan: '#22D3EE',
+          pink: '#F472B6',
         },
         status: {
-          success: '#10B981',
-          warning: '#F59E0B',
-          error: '#EF4444',
-          info: '#3B82F6',
+          success: '#4ADE80',
+          warning: '#FBBF24',
+          error: '#F87171',
+          info: '#60A5FA',
         },
         text: {
-          primary: '#F1F5F9',
-          secondary: '#94A3B8',
-          muted: '#64748B',
-          disabled: '#475569',
+          primary: '#F7F8F5',
+          secondary: '#A1A1AA',
+          muted: '#71717A',
+          disabled: '#52525B',
         },
         border: {
-          default: '#1E1E2E',
-          subtle: '#252538',
-          strong: '#374151',
+          default: '#1E2022',
+          subtle: '#17191A',
+          strong: '#2C3033',
         },
       },
       fontFamily: {
+        // Inter Tight carries the tight, heavy headlines from the design;
+        // Inter keeps long-form body copy readable.
+        display: ['"Inter Tight"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       },
       backgroundImage: {
-        'gradient-brand': 'linear-gradient(135deg, #7C3AED 0%, #3B82F6 100%)',
-        'gradient-dark': 'linear-gradient(180deg, #12121A 0%, #0A0A0F 100%)',
-        'gradient-card': 'linear-gradient(135deg, #1A1A26 0%, #12121A 100%)',
+        'gradient-brand': 'linear-gradient(135deg, #D9FF6B 0%, #C6F63C 55%, #A8D423 100%)',
+        'gradient-dark': 'linear-gradient(180deg, #0C0D0E 0%, #08090A 100%)',
+        'gradient-card': 'linear-gradient(160deg, #141618 0%, #0C0D0E 100%)',
+        'glow-lime': 'radial-gradient(circle at 20% 0%, rgba(198,246,60,0.16) 0%, transparent 55%)',
+        'glow-blue': 'radial-gradient(circle at 85% 25%, rgba(91,141,239,0.12) 0%, transparent 55%)',
       },
       boxShadow: {
-        'card': '0 4px 24px rgba(0, 0, 0, 0.4)',
-        'brand': '0 0 20px rgba(124, 58, 237, 0.3)',
-        'glow': '0 0 40px rgba(124, 58, 237, 0.2)',
+        'card': 'inset 0 1px 0 rgba(255,255,255,0.03), 0 10px 30px rgba(0,0,0,0.35)',
+        'brand': '0 0 24px rgba(198, 246, 60, 0.35)',
+        'glow': '0 0 45px rgba(198, 246, 60, 0.16)',
+        'accent-card': 'inset 0 0 0 1px rgba(198,246,60,0.35), 0 0 50px rgba(198,246,60,0.10)',
       },
       borderRadius: {
         'xl2': '1rem',
         'xl3': '1.5rem',
+        'card': '1.5rem',
+        'pill': '999px',
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

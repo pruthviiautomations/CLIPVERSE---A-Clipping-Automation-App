@@ -63,8 +63,8 @@ export function PublishingPage() {
       <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
         {FILTERS.map(f => (
           <button key={f} onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
-              filter === f ? 'bg-brand-purple text-white' : 'bg-bg-card text-text-secondary hover:bg-bg-hover'
+            className={`px-4 py-2 rounded-pill text-sm font-medium capitalize whitespace-nowrap transition-colors border ${
+              filter === f ? 'bg-brand-accent/[0.10] border-brand-accent text-brand-accent' : 'bg-transparent border-border-strong/80 text-text-secondary hover:bg-bg-hover'
             }`}>
             {f} ({f === 'all' ? jobs.length : jobs.filter(j => j.status === f).length})
           </button>

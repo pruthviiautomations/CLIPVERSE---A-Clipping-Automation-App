@@ -9,32 +9,44 @@ export function cn(...inputs: Parameters<typeof clsx>) {
 interface StatCardProps {
   label: string;
   value: string | number;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   trend?: { value: number; label: string };
+  /** Secondary caption under the number, e.g. "From connected platforms". */
+  hint?: string;
+  /** Renders the lime hairline + glow treatment from the design. */
+  accent?: boolean;
   color?: 'purple' | 'blue' | 'green' | 'orange' | 'red';
 }
 
-export function StatCard({ label, value, icon, trend, color = 'purple' }: StatCardProps) {
-  const colorMap = {
-    purple: 'text-brand-purple-light bg-brand-purple/10',
-    blue: 'text-brand-blue bg-brand-blue/10',
-    green: 'text-status-success bg-status-success/10',
-    orange: 'text-status-warning bg-status-warning/10',
-    red: 'text-status-error bg-status-error/10',
-  };
+export function StatCard({
+  label,
+  value,
+  icon,
+  trend,
+  hint,
+  accent = false,
+  color = 'purple',
+}: StatCardProps) {
+  const tint = {
+    purple: 'text-brand-accent',
+    blue: 'text-brand-blue',
+    green: 'text-status-success',
+    orange: 'text-status-warning',
+    red: 'text-status-error',
+  }[color];
 
   return (
-    <div className="card p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <span className="text-text-secondary text-xs font-medium uppercase tracking-wider">{label}</span>
-        <div className={cn('p-2 rounded-lg', colorMap[color])}>
-          {icon}
-        </div>
+    <div className={cn('p-4 sm:p-5 flex flex-col gap-3', accent ? 'card-accent' : 'card')}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="label-caps">{label}</span>
+        {icon && <span className={cn('shrink-0 opacity-70', tint)}>{icon}</span>}
       </div>
-      <div>
-        <p className="text-text-primary text-2xl font-bold">{value}</p>
+
+      <div className="mt-auto">
+        <p className={cn('metric-value', accent && 'text-brand-accent')}>{value}</p>
+        {hint && <p className="text-text-muted text-[13px] leading-snug mt-2">{hint}</p>}
         {trend && (
-          <p className={cn('text-xs mt-1', trend.value >= 0 ? 'text-status-success' : 'text-status-error')}>
+          <p className={cn('text-xs mt-2 font-medium', trend.value >= 0 ? 'text-status-success' : 'text-status-error')}>
             {trend.value >= 0 ? '↑' : '↓'} {Math.abs(trend.value)}% {trend.label}
           </p>
         )}
@@ -51,12 +63,14 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, action }: PageHeaderProps) {
   return (
-    <div className="flex items-start justify-between mb-6">
-      <div>
-        <h1 className="text-xl font-bold text-text-primary">{title}</h1>
-        {subtitle && <p className="text-text-secondary text-sm mt-0.5">{subtitle}</p>}
+    <div className="flex items-start justify-between gap-4 mb-6">
+      <div className="min-w-0">
+        <h1 className="display-text text-[2rem] sm:text-[2.5rem] text-text-primary">{title}</h1>
+        {subtitle && (
+          <p className="text-text-secondary text-[15px] leading-relaxed mt-2 max-w-2xl">{subtitle}</p>
+        )}
       </div>
-      {action && <div className="ml-4 shrink-0">{action}</div>}
+      {action && <div className="shrink-0 pt-1">{action}</div>}
     </div>
   );
 }
@@ -72,7 +86,7 @@ export function Badge({ children, variant = 'default' }: BadgeProps) {
     warning: 'status-badge status-warning',
     error: 'status-badge status-error',
     info: 'status-badge status-info',
-    default: 'status-badge bg-bg-elevated text-text-secondary',
+    default: 'status-badge bg-bg-elevated text-text-secondary border border-border-default',
   };
   return <span className={variantMap[variant]}>{children}</span>;
 }
@@ -86,12 +100,12 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-      <div className="p-5 rounded-2xl bg-bg-card border border-border-default mb-4">
-        {icon}
-      </div>
-      <h3 className="text-text-primary font-semibold text-base mb-1">{title}</h3>
-      {description && <p className="text-text-secondary text-sm max-w-xs mb-4">{description}</p>}
+    <div className="card-dashed flex flex-col items-center justify-center py-14 px-6 text-center">
+      <div className="mb-4 text-text-muted">{icon}</div>
+      <h3 className="font-display text-xl font-bold text-text-primary mb-1.5">{title}</h3>
+      {description && (
+        <p className="text-text-secondary text-sm leading-relaxed max-w-sm mb-4">{description}</p>
+      )}
       {action}
     </div>
   );
@@ -105,10 +119,13 @@ interface LoadingSpinnerProps {
 export function LoadingSpinner({ size = 'md', className }: LoadingSpinnerProps) {
   const sizeMap = { sm: 'w-4 h-4', md: 'w-6 h-6', lg: 'w-8 h-8' };
   return (
-    <div className={cn(
-      'border-2 border-brand-purple/20 border-t-brand-purple rounded-full animate-spin',
-      sizeMap[size], className
-    )} />
+    <div
+      className={cn(
+        'border-2 border-brand-accent/20 border-t-brand-accent rounded-full animate-spin',
+        sizeMap[size],
+        className
+      )}
+    />
   );
 }
 
@@ -124,12 +141,12 @@ export function Section({ title, subtitle, action, children, className }: Sectio
   return (
     <div className={cn('mb-6', className)}>
       {(title || action) && (
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            {title && <h2 className="section-title">{title}</h2>}
-            {subtitle && <p className="section-subtitle">{subtitle}</p>}
+        <div className="flex items-end justify-between gap-3 mb-3">
+          <div className="min-w-0">
+            {title && <h2 className="label-caps text-text-primary">{title}</h2>}
+            {subtitle && <p className="section-subtitle mt-1">{subtitle}</p>}
           </div>
-          {action}
+          {action && <div className="shrink-0">{action}</div>}
         </div>
       )}
       {children}

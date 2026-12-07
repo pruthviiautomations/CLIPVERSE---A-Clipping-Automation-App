@@ -10,7 +10,7 @@ interface AuthContextType {
   profile: Profile | null;
   isLoading: boolean;
   isConfigured: boolean;
-  /** True when the account exists but a Super Admin revoked access. */
+  /** True when the account exists but an Admin revoked access. */
   isRevoked: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Access can be revoked at any time by a Super Admin, so re-check the profile
+  // Access can be revoked at any time by an Admin, so re-check the profile
   // whenever the app comes back to the foreground instead of trusting a stale
   // cached role/status.
   useEffect(() => {

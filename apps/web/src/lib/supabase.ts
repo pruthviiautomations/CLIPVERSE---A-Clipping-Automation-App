@@ -53,7 +53,7 @@ export type Database = {
           id: string;
           email: string;
           display_name: string | null;
-          role: 'super_admin' | 'creator';
+          role: 'admin' | 'creator';
           avatar_url: string | null;
           is_active: boolean;
           invited_by: string | null;
@@ -111,6 +111,9 @@ export type Database = {
           aspect_ratio: string;
           resolution: string;
           file_size_bytes: number | null;
+          storage_path: string | null;
+          thumbnail_storage_path: string | null;
+          media_purged_at: string | null;
           status: 'ready' | 'publishing' | 'published' | 'rejected';
           created_at: string;
         };

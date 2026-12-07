@@ -105,7 +105,7 @@ export function SourcesPage() {
                   <p className="text-text-muted text-xs">Every {form.discovery_frequency_hours} hours</p>
                 </div>
                 <button type="button" onClick={() => setForm(f => ({ ...f, auto_discover: !f.auto_discover }))}
-                  className={`w-10 h-5 rounded-full transition-colors ${form.auto_discover ? 'bg-brand-purple' : 'bg-bg-hover'}`}>
+                  className={`w-10 h-5 rounded-full transition-colors ${form.auto_discover ? 'bg-brand-accent' : 'bg-bg-hover'}`}>
                   <div className={`w-4 h-4 rounded-full bg-white shadow transition-transform mx-0.5 ${form.auto_discover ? 'translate-x-5' : 'translate-x-0'}`} />
                 </button>
               </div>
