@@ -2,3 +2,9 @@ packages:
   - "apps/*"
   - "services/*"
   - "packages/*"
+
+# pnpm 10+ no longer reads the "pnpm" field in package.json: install settings live here.
+# Build scripts must be explicitly approved, otherwise `pnpm install` exits with
+# ERR_PNPM_IGNORED_BUILDS (this broke the CI workflow).
+allowBuilds:
+  esbuild: true
