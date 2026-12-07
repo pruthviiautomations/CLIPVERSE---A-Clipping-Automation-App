@@ -72,7 +72,7 @@ async function caption(page, text) {
   await caption(page, 'Step 2 — Ask where the Supabase key lives.');
   const input = page.getByLabel('Ask a setup question');
   await input.click();
-  await input.pressSequentially(QUESTION, { delay: 55 });
+  await input.pressSequentially(QUESTION, { delay: 80 });
   await sleep(600);
   await page.getByRole('button', { name: 'Send question' }).click();
   await sleep(1800);
@@ -80,15 +80,22 @@ async function caption(page, text) {
   await caption(page, 'Step 3 — Follow the numbered steps it returns.');
   const answerTitle = page.getByText('Find the Supabase URL and anon key');
   await answerTitle.waitFor();
-  await answerTitle.scrollIntoViewIfNeeded();
-  await sleep(2600);
+  await sleep(1200);
 
+  // Show the question and the start of the answer together, then read down.
   const dialog = page.getByRole('dialog', { name: 'CLIPVERSE setup assistant' });
+  await page.evaluate(() => {
+    const panel = document.querySelector('[role="dialog"]');
+    const list = panel && panel.querySelector('div.overflow-y-auto');
+    if (list) list.scrollTop = 0;
+  });
+  await sleep(2400);
+
   const box = await dialog.boundingBox();
   if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.wheel(0, 260);
+  await page.mouse.wheel(0, 320);
   await sleep(2400);
-  await page.mouse.wheel(0, 220);
+  await page.mouse.wheel(0, 260);
   await sleep(2400);
 
   await caption(page, 'Step 4 — Copy the value, then paste it on Setup.');
