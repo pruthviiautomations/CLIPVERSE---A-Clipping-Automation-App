@@ -8,7 +8,7 @@
 ## Last Updated
 - **Date**: 2026-12-07
 - **Active Branch**: `develop`
-- **Last Commit**: `964a6bf` (public launch + admin controls), with the Phase 12 redesign/free-plan work committed on top.
+- **Default Branch**: `main` — now carries the same verified tree as `develop` (merge `4af1710`), so GitHub shows the real roadmap, code and APK pipeline instead of the original docs-only commit.
 
 ## Last Completed Milestone
 - **Phase 12 — Lime design system, Supabase Free-plan guardrails, admin promotion**
