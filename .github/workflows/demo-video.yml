@@ -72,11 +72,22 @@ jobs:
             -movflags +faststart demo/clipverse-setup-assistant.mp4
           ls -lh demo/
 
+      - name: Extract preview frames
+        run: |
+          mkdir -p preview
+          for t in 3 10 18 25; do
+            ffmpeg -y -ss "$t" -i demo/clipverse-setup-assistant.mp4 \
+              -frames:v 1 "preview/frame-${t}s.png" >/dev/null 2>&1 || true
+          done
+          ls -lh preview/
+
       - name: Upload the artifact
         uses: actions/upload-artifact@v4
         with:
           name: setup-assistant-walkthrough
-          path: demo/clipverse-setup-assistant.mp4
+          path: |
+            demo/clipverse-setup-assistant.mp4
+            preview/*.png
           retention-days: 90
           if-no-files-found: error
 
@@ -92,6 +103,8 @@ jobs:
             the numbered answer, and the copy action.
 
             The app never asks for, stores, or transmits real credentials.
-          files: demo/clipverse-setup-assistant.mp4
+          files: |
+            demo/clipverse-setup-assistant.mp4
+            preview/frame-18s.png
           prerelease: true
           make_latest: false
