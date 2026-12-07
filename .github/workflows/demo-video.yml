@@ -61,6 +61,9 @@ jobs:
           OUT_DIR: ${{ runner.temp }}/demo-raw
         run: node scripts/demo/record-setup-assistant.cjs
 
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: Convert to MP4
         run: |
           mkdir -p demo
