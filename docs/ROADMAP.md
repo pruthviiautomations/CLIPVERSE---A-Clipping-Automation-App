@@ -20,13 +20,14 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 | Phase 1 | Monorepo Scaffolding (`pnpm` + `Turborepo` + `packages/shared`) | Implemented |
 | Phase 2 | Android-Compatible React + Vite + Capacitor App (14 Screens + Connections Manager) | Implemented (Awaiting Cloud Build) |
 | Phase 3 | Supabase PostgreSQL Schema, Auth, Storage & Edge Functions | Implemented (Awaiting Supabase Deployment) |
-| Phase 4 | Super Admin & Creator RBAC + PostgreSQL RLS + Audit Logs | Implemented (Awaiting Supabase Deployment) |
+| Phase 4 | Super Admin & Creator RBAC + PostgreSQL RLS + Audit Logs | Implemented — public signup, revocation, usage reporting (Phase 11) |
 | Phase 5 | Modular Clipping Engine Adapters (`Native`, `OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) | Implemented (External APIs Blocked/Unverified) |
 | Phase 6 | 24/7 Cloud Video Processing Worker, Discovery, Retries & `Dockerfile` | Implemented (Awaiting Cloud Worker Host) |
 | Phase 7 | Social Publishing Adapters (`YouTube Shorts`, `TikTok`, `Instagram Reels`, `Facebook Reels`) | Implemented (Awaiting OAuth App Approvals) |
 | Phase 8 | Analytics Views, Notifications Center & FCM Push Integration | Implemented (Awaiting Live Data & FCM) |
 | Phase 9 | GitHub Actions CI, Debug APK & Signed Release APK Workflows | Implemented & Executed on `develop` (Debug APK published) |
 | Phase 10 | Live Cloud Testing, Gradle APK Verification & GitHub Release Delivery | In Progress — Debug APK verified; Release APK awaiting signing secrets |
+| Phase 11 | Public Launch: self-signup, admin revocation, per-user usage, in-app setup assistant | Implemented (Awaiting Supabase secrets to enable in a live APK) |
 
 ---
 
@@ -46,9 +47,18 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 
 ### 3. Backend & Security (`supabase/`)
 - [x] `0001_initial_schema.sql`: 16 tables, first-admin trigger, role-escalation guard, RLS policies, private storage bucket
-- [x] `supabase/config.toml`: Public signups disabled (invite-only)
-- [x] Edge Functions: `invite-user`, `manage-secrets` (AES-256-GCM vault + connection tester), `oauth-connect`
-- [ ] Apply migration & deploy Edge Functions to live Supabase project (awaiting owner Supabase credentials)
+- [x] `0002_public_access_and_admin_controls.sql`: server-side-only role assignment, one-shot admin bootstrap, revocation + audit trail, `admin_user_usage()` / `admin_platform_totals()`
+- [x] `supabase/config.toml`: public signup enabled (flip to `false` for an invite-only deployment)
+- [x] Edge Functions: `invite-user`, `manage-secrets` (AES-256-GCM vault + connection tester), `oauth-connect`, `admin-user-actions`
+- [ ] Apply migrations & deploy Edge Functions to live Supabase project (awaiting owner Supabase credentials)
+
+### 3b. Public Launch & Admin Controls (Phase 11)
+- [x] Creator self-signup with email-confirmation handling (`LoginPage` Create Account tab)
+- [x] Super Admin revoke/restore access (`UserManagementPage` + RLS + optional auth-level ban)
+- [x] Per-user usage: clips generated, jobs, published, platform breakdown (no account identities)
+- [x] "Access revoked" screen; profile re-checked when the app returns to the foreground
+- [x] In-app Setup Assistant chatbot, restricted to CLIPVERSE setup/troubleshooting (allowlist knowledge base, no LLM, no API key)
+- [ ] Live end-to-end test with a real Supabase project and two accounts
 
 ### 4. Cloud Video Worker (`services/worker`)
 - [x] `NativeClippingEngine`: FFmpeg audio extraction, Whisper transcription, GPT-4o highlight detection, 9:16 crop, loudnorm audio, SRT captions, watermark, thumbnail, SHA-256 deduplication

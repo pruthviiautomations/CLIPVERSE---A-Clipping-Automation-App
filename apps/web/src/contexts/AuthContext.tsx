@@ -10,7 +10,14 @@ interface AuthContextType {
   profile: Profile | null;
   isLoading: boolean;
   isConfigured: boolean;
+  /** True when the account exists but a Super Admin revoked access. */
+  isRevoked: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUp: (
+    email: string,
+    password: string,
+    displayName?: string
+  ) => Promise<{ error: string | null; needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -66,9 +73,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Access can be revoked at any time by a Super Admin, so re-check the profile
+  // whenever the app comes back to the foreground instead of trusting a stale
+  // cached role/status.
+  useEffect(() => {
+    if (!isConfigured || !user) return;
+
+    function handleVisibility() {
+      if (document.visibilityState === 'visible') {
+        fetchProfile(user!.id);
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [isConfigured, user?.id]);
+
   async function signIn(email: string, password: string) {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error?.message ?? null };
+  }
+
+  async function signUp(email: string, password: string, displayName?: string) {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: displayName ? { display_name: displayName } : undefined,
+      },
+    });
+
+    if (error) return { error: error.message, needsEmailConfirmation: false };
+    return { error: null, needsEmailConfirmation: !data.session };
   }
 
   async function signOut() {
@@ -76,10 +112,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(null);
   }
 
+  const isRevoked = Boolean(profile && profile.is_active === false);
+
   return (
     <AuthContext.Provider value={{
-      session, user, profile, isLoading, isConfigured,
-      signIn, signOut, refreshProfile
+      session, user, profile, isLoading, isConfigured, isRevoked,
+      signIn, signUp, signOut, refreshProfile
     }}>
       {children}
     </AuthContext.Provider>

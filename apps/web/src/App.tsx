@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { WifiOff } from 'lucide-react';
+import { WifiOff, ShieldOff, LogOut } from 'lucide-react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { initCapacitorPlugins, subscribeNetworkStatus } from './lib/capacitor';
 import { AppShell } from './components/layout/AppShell';
+import { SetupAssistant } from './components/SetupAssistant';
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -23,7 +24,7 @@ import { UserManagementPage } from './pages/UserManagementPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 
 function AppRoutes() {
-  const { session, user, isLoading, isConfigured, profile } = useAuth();
+  const { session, user, isLoading, isConfigured, profile, isRevoked, signOut } = useAuth();
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
@@ -73,6 +74,31 @@ function AppRoutes() {
     );
   }
 
+  // A Super Admin can revoke access at any time; the profile is re-checked when
+  // the app returns to the foreground so this cannot be bypassed by a stale cache.
+  if (isRevoked) {
+    return (
+      <div className="min-h-full flex flex-col items-center justify-center bg-bg-primary p-6 safe-top safe-bottom">
+        {offlineBanner}
+        <div className="w-20 h-20 rounded-3xl bg-status-error/10 border border-status-error/20 flex items-center justify-center mb-5">
+          <ShieldOff size={34} className="text-status-error" />
+        </div>
+        <h1 className="text-2xl font-bold text-text-primary mb-2 text-center">Access revoked</h1>
+        <p className="text-text-secondary text-sm text-center max-w-sm leading-relaxed mb-1">
+          Your CLIPVERSE account has been suspended by the Super Admin.
+        </p>
+        <p className="text-text-muted text-xs text-center max-w-sm leading-relaxed mb-6">
+          {profile?.suspended_reason
+            ? `Reason: ${profile.suspended_reason}`
+            : 'Contact the Super Admin if you believe this is a mistake. Your clips and data are kept.'}
+        </p>
+        <button onClick={signOut} className="btn-secondary px-6">
+          <LogOut size={16} /> Sign Out
+        </button>
+      </div>
+    );
+  }
+
   return (
     <NotificationProvider>
       <div className="flex flex-col h-full">
@@ -111,6 +137,8 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <AppRoutes />
+        {/* Setup guidance must be reachable before login, during setup, and after revocation. */}
+        <SetupAssistant />
       </AuthProvider>
     </BrowserRouter>
   );

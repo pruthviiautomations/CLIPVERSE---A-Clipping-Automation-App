@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Public availability (Creator self-signup)**:
+  - New `supabase/migrations/0002_public_access_and_admin_controls.sql`: one-shot `bootstrap_admin` marker, suspension metadata, audited role/status changes, last-admin lockout guard, and `admin_user_usage()` / `admin_platform_totals()` reporting functions.
+  - App login screen now has a **Create Account** tab (`AuthContext.signUp`), with email-confirmation handling.
+  - `supabase/config.toml`: public signup enabled (`[auth]` + `[auth.email]`).
+- **Super Admin controls**:
+  - `UserManagementPage` rebuilt as **Users & Usage**: per-user clip count, job count, published count, last sign-in, per-platform breakdown (YouTube Shorts / TikTok / IG Reels / FB Reels) and platform totals. Aggregate counts only — connected handles and tokens are never exposed.
+  - Revoke/restore access with an in-app confirmation dialog. Suspension blocks every table and storage object through RLS, and a revoked user sees a dedicated "Access revoked" screen.
+  - New Edge Function `admin-user-actions` (`suspend` / `reactivate` / `delete`) also bans the account at the auth level so already-issued tokens stop working; the app degrades gracefully to the DB policy if it is not deployed.
+- **Setup Assistant chatbot**: floating in-app assistant (`components/SetupAssistant.tsx`) backed by a curated knowledge base (`lib/assistant/knowledge.ts`). It answers only CLIPVERSE setup/troubleshooting topics and explicitly refuses everything else, including prompt-injection attempts. No API key, no cost, no data leaves the device.
 - **Engineering Governance**:
   - Added permanent Section 10 (`SESSION HANDOVER PROTOCOL`) to `AGENTS.md` and created `docs/SESSION_HANDOVER.md`.
   - Added `docs/PHONE_SETUP.md` covering Supabase setup, GitHub Actions APK builds, 24/7 worker deployment, and cost breakdown.
@@ -32,6 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `ci.yml`, `android-debug.yml`, and `android-release.yml` for cloud TypeScript checks, worker unit tests, and Android Debug/Release APK compilation and GitHub Releases publishing.
 
 ### Fixed
+- **Public-signup privilege escalation (security)**:
+  - The 0001 signup trigger trusted `raw_user_meta_data->>'role'`, which the client controls. With signups open, `POST /auth/v1/signup {"data":{"role":"super_admin"}}` would have created a Super Admin. Roles are now assigned server-side only; privileged roles are applied afterwards by service-role Edge Functions.
+  - The "first profile becomes Super Admin" rule re-armed itself whenever `profiles` was emptied (delete every user → next registrant becomes admin). A one-shot `platform_settings.bootstrap_admin` marker now makes it happen exactly once.
+  - `notifications` and the `clipverse-media` storage bucket previously ignored `is_active`, so a suspended account could still read them. Both now require an active account.
+  - A Super Admin can no longer demote or suspend the last active Super Admin (lockout guard), and every role/status change is written to `audit_logs`.
 - **CI / APK pipeline (first cloud execution)**:
   - `pnpm-lock.yaml` was never committed, so `actions/setup-node` with `cache: 'pnpm'` aborted every workflow with `Dependencies lock file is not found`. Lockfile generated and committed; all workflows now use `pnpm install --frozen-lockfile`.
   - pnpm 12 hard-fails with `ERR_PNPM_IGNORED_BUILDS` for unapproved postinstall scripts. Declared `allowBuilds: esbuild: true` in `pnpm-workspace.yaml` (settings moved out of `package.json`).
