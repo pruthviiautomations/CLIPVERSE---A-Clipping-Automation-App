@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    box-sizing: border-box;
+  }
+
+  html {
+    overflow: hidden;
+    height: 100%;
+    background-color: #08090A;
+  }
+
+  body {
+    @apply bg-bg-primary text-text-primary font-sans;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100%;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Headlines use the tight display face; body copy stays on Inter. */
+  h1, h2, h3 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: rgba(198, 246, 60, 0.28);
+    color: #F7F8F5;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(198, 246, 60, 0.6);
+    outline-offset: 2px;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #2C3033;
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #C6F63C;
+  }
+
+  /* Safe area support for Android notches */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@layer components {
+  /* ---------------------------------------------------------------------
+     Surfaces
+     --------------------------------------------------------------------- */
+  .card {
+    @apply bg-bg-card rounded-card border border-border-default;
+  }
+
+  .card-elevated {
+    @apply bg-bg-elevated rounded-card border border-border-strong/70 shadow-card;
+  }
+
+  /* The highlighted card from the design: lime hairline + soft outer glow. */
+  .card-accent {
+    @apply bg-bg-card rounded-card border border-brand-accent/40 shadow-accent-card;
+  }
+
+  .card-dashed {
+    @apply rounded-card border border-dashed border-border-strong/80 bg-bg-card/30;
+  }
+
+  .surface-glow {
+    @apply bg-glow-lime;
+  }
+
+  /* ---------------------------------------------------------------------
+     Typography
+     --------------------------------------------------------------------- */
+  .display-text {
+    @apply font-display font-extrabold tracking-[-0.03em] leading-[1.02];
+  }
+
+  /* Small uppercase card label, e.g. "TOTAL VIEWS" / "SYSTEM STATUS". */
+  .label-caps {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary;
+  }
+
+  .section-title {
+    @apply font-display text-base font-bold tracking-[-0.01em] text-text-primary;
+  }
+
+  .section-subtitle {
+    @apply text-sm text-text-muted;
+  }
+
+  .metric-value {
+    @apply font-display text-[2rem] font-extrabold leading-none tracking-[-0.03em] text-text-primary;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-brand bg-clip-text text-transparent;
+  }
+
+  /* ---------------------------------------------------------------------
+     Controls
+     --------------------------------------------------------------------- */
+  .btn-primary {
+    @apply bg-brand-accent hover:bg-brand-accent-soft active:bg-brand-accent-strong
+           text-[#0A0B05] font-semibold py-3.5 px-6 rounded-pill
+           transition-all duration-200 select-none
+           flex items-center justify-center gap-2
+           shadow-brand active:scale-[0.985];
+  }
+
+  .btn-secondary {
+    @apply bg-transparent hover:bg-bg-hover active:bg-bg-card
+           text-text-primary font-medium py-3.5 px-6 rounded-pill border border-border-strong
+           transition-all duration-200 select-none
+           flex items-center justify-center gap-2;
+  }
+
+  .btn-quiet {
+    @apply bg-bg-elevated hover:bg-bg-hover text-text-secondary hover:text-text-primary
+           font-medium py-2.5 px-4 rounded-pill border border-border-default
+           transition-all duration-200 select-none
+           flex items-center justify-center gap-2;
+  }
+
+  .btn-danger {
+    @apply bg-status-error/10 hover:bg-status-error/20
+           text-status-error font-semibold py-3.5 px-6 rounded-pill border border-status-error/30
+           transition-all duration-200 select-none
+           flex items-center justify-center gap-2;
+  }
+
+  .input-field {
+    @apply bg-bg-secondary border border-border-strong/80 rounded-pill px-5 py-3.5
+           text-text-primary placeholder-text-disabled
+           focus:outline-none focus:ring-2 focus:ring-brand-accent/45 focus:border-brand-accent
+           transition-all duration-200 w-full;
+  }
+
+  /* Segmented chips, e.g. New / Queued / Processed / Skipped. */
+  .chip {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-pill
+           border border-border-strong/80 text-text-secondary text-sm font-medium
+           transition-colors select-none whitespace-nowrap;
+  }
+
+  .chip-active {
+    @apply border-brand-accent text-brand-accent bg-brand-accent/[0.08];
+  }
+
+  .status-badge {
+    @apply text-[11px] font-semibold px-2.5 py-1 rounded-pill whitespace-nowrap;
+  }
+
+  .status-success {
+    @apply bg-status-success/10 text-status-success;
+  }
+
+  .status-warning {
+    @apply bg-status-warning/10 text-status-warning;
+  }
+
+  .status-error {
+    @apply bg-status-error/10 text-status-error;
+  }
+
+  .status-info {
+    @apply bg-status-info/10 text-status-info;
+  }
+
+  /* ---------------------------------------------------------------------
+     Navigation
+     --------------------------------------------------------------------- */
+  .nav-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-pill
+           text-text-secondary hover:text-text-primary hover:bg-bg-hover
+           transition-all duration-200 cursor-pointer select-none;
+  }
+
+  .nav-item-active {
+    @apply bg-brand-accent/[0.10] text-brand-accent border border-brand-accent/25;
+  }
+
+  .bottom-nav-item {
+    @apply flex flex-col items-center justify-center gap-1 py-2 px-1
+           text-text-muted transition-colors select-none;
+  }
+
+  .bottom-nav-item-active {
+    @apply text-brand-accent;
+  }
+
+  /* Thin divider that reads as a seam rather than a border. */
+  .hairline {
+    @apply border-b border-border-subtle;
+  }
+}

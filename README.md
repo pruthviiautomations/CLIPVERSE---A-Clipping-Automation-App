@@ -23,6 +23,8 @@ With CLIPVERSE, content creators, media teams, and agencies can automatically di
 - **📊 Performance Analytics**: Aggregates view counts, watch time, and engagement metrics across channels to highlight top-performing clips.
 - **👥 Multi-Channel Management**: Manage multiple creator brands, client channels, and social accounts in one workspace.
 - **🎛️ Unified Studio Dashboard**: Review, fine-tune, edit captions, and monitor background processing jobs in real time.
+- **🌍 Open to everyone**: Public self-signup with email confirmation; any admin can promote another account so platform stats and processing state can be checked from a second phone. Admin rights are least-privilege, audited, and cannot be self-granted.
+- **🪫 Free-plan first**: Runs entirely on the Supabase Free plan — 50 MB/file caps, per-user and global storage quotas, media retention, keep-alive and free `pg_dump` backups. No paid add-on is required.
 
 ---
 
@@ -110,7 +112,10 @@ CLIPVERSE/
    pnpm install
    ```
 
-4. **Detailed setup instructions**:  
+4. **Set up Supabase** (free plan, phone-friendly):
+   Follow [docs/SUPABASE_FREE_PLAN_SETUP.md](docs/SUPABASE_FREE_PLAN_SETUP.md) — create the project, run migrations `0001` → `0003`, deploy the Edge Functions, then paste `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` into `.env` (or GitHub secrets for the APK). [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md) covers the same steps from a phone.
+
+5. **Detailed setup instructions**:  
    Consult [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for full setup instructions, local development commands, and debugging guidelines.
 
 ---
@@ -130,14 +135,13 @@ All contributors and AI agents must comply with the engineering policies documen
 
 Track ongoing progress and upcoming milestones in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-- **Phase 0**: Repository Inception & Engineering Foundation *(Completed)*
-- **Phase 1**: Project Scaffolding & Monorepo Architecture
-- **Phase 2**: Video Ingestion & Audio Pipeline
-- **Phase 3**: AI Highlight Detection & Hook Scoring
-- **Phase 4**: Smart Video Editing & Rendering Engine
-- **Phase 5**: Web Dashboard & Clip Studio
-- **Phase 6**: Multi-Platform Publishing Automation
-- **Phase 7**: Analytics, Optimization & Notifications
+- **Phase 0–1**: Governance, monorepo scaffolding, shared packages *(Done)*
+- **Phase 2–3**: Android-ready React app + Supabase schema, auth, storage, Edge Functions *(Implemented)*
+- **Phase 4**: Admin/Creator RBAC, RLS, audit logs, public signup *(Implemented)*
+- **Phase 5–8**: Clipping engines, 24/7 worker, multi-platform publishing, analytics *(Implemented; external providers pending approval)*
+- **Phase 9–10**: CI, debug APK published; signed release APK *(awaiting signing secrets)*
+- **Phase 11**: Public launch — self-signup, revocation, per-user usage, setup assistant *(Implemented)*
+- **Phase 12**: Lime-on-black redesign, Supabase Free-plan guardrails, admin promotion *(Implemented)*
 
 ---
 

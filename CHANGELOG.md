@@ -9,12 +9,77 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Planned
-- Monorepo workspace initialization using `pnpm` and `Turborepo`.
-- Next.js Web Dashboard foundation.
-- Asynchronous video processing worker with FFmpeg.
-- AI transcription and viral hook identification pipelines.
-- Multi-platform social publishing integrations.
+### Added
+- **Public availability (Creator self-signup)**:
+  - New `supabase/migrations/0002_public_access_and_admin_controls.sql`: one-shot `bootstrap_admin` marker, suspension metadata, audited role/status changes, last-admin lockout guard, and `admin_user_usage()` / `admin_platform_totals()` reporting functions.
+  - App login screen now has a **Create Account** tab (`AuthContext.signUp`), with email-confirmation handling.
+  - `supabase/config.toml`: public signup enabled (`[auth]` + `[auth.email]`).
+- **Admin controls**:
+  - `UserManagementPage` rebuilt as **Users & Usage**: per-user clip count, job count, published count, last sign-in, per-platform breakdown (YouTube Shorts / TikTok / IG Reels / FB Reels) and platform totals. Aggregate counts only — connected handles and tokens are never exposed.
+  - Revoke/restore access with an in-app confirmation dialog. Suspension blocks every table and storage object through RLS, and a revoked user sees a dedicated "Access revoked" screen.
+  - New Edge Function `admin-user-actions` (`suspend` / `reactivate` / `delete`) also bans the account at the auth level so already-issued tokens stop working; the app degrades gracefully to the DB policy if it is not deployed.
+- **Setup Assistant chatbot**: floating in-app assistant (`components/SetupAssistant.tsx`) backed by a curated knowledge base (`lib/assistant/knowledge.ts`). It answers only CLIPVERSE setup/troubleshooting topics and explicitly refuses everything else, including prompt-injection attempts. No API key, no cost, no data leaves the device.
+- **Engineering Governance**:
+  - Added permanent Section 10 (`SESSION HANDOVER PROTOCOL`) to `AGENTS.md` and created `docs/SESSION_HANDOVER.md`.
+  - Added `docs/PHONE_SETUP.md` covering Supabase setup, GitHub Actions APK builds, 24/7 worker deployment, and cost breakdown.
+- **Monorepo & Shared Packages**:
+  - `pnpm-workspace.yaml`, `package.json`, `turbo.json`, `packages/config`, `packages/shared`.
+- **Android-Ready Frontend (`apps/web`)**:
+  - Switched `apps/web` to React + Vite + Tailwind CSS + Capacitor 7 (`app.clipverse.android`) for native Android APK builds.
+  - Built complete dark-themed 14-page mobile dashboard (Overview, Discover, Sources, Clipping Jobs, Clips Library, Publishing, Social Accounts, Analytics, AI Intelligence, Clipping Engines, Notifications, Connections, Settings, User Management) plus Setup and Login screens.
+  - Built AI-assisted API & Database Connection Manager (`ConnectionsPage.tsx`) with masked credential previews, connection tests, and interactive setup guides.
+  - Added Capacitor StatusBar, Network offline detection, and Push Notification token registration (`src/lib/capacitor.ts`).
+- **Supabase Database, RBAC & Edge Functions (`supabase/`)**:
+  - `0001_initial_schema.sql`: Complete schema, first-admin initialization trigger, role escalation prevention, RLS policies, private `clipverse-media` storage bucket, and backend-only `service_credentials` vault table.
+  - `supabase/config.toml`: Disabled public signups (invite-only auth).
+  - Edge Functions: `invite-user`, `manage-secrets` (AES-256-GCM encrypted vault + live endpoint validation), `oauth-connect`.
+- **24/7 Cloud Worker & Adapters (`services/worker`)**:
+  - Modular clipping engine adapter contract + `NativeClippingEngine` (FFmpeg 9:16 reframe, audio normalization, Whisper transcription, GPT-4o highlight scoring, SRT burn-in, SHA-256 deduplication) + honest external placeholders (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`).
+  - Official social publishing adapters (`YouTubeShortsPublisher`, `TikTokPublisher`, `InstagramReelsPublisher`, `FacebookReelsPublisher`).
+  - Autonomous worker loop with atomic job locking, stale lock recovery, retries, YouTube RSS discovery sweep, FCM push dispatcher, `/health` HTTP server, `Dockerfile`, and Vitest unit tests (`src/__tests__/worker.test.ts`).
+- **GitHub Actions CI/CD (`.github/workflows/`)**:
+  - `ci.yml`, `android-debug.yml`, and `android-release.yml` for cloud TypeScript checks, worker unit tests, and Android Debug/Release APK compilation and GitHub Releases publishing.
+
+- **Lime-on-black design system**:
+  - `apps/web/tailwind.config.js`, `apps/web/index.html` and `apps/web/src/index.css` rebuilt around a single lime accent (`#C6F63C`) on near-black surfaces, `Inter Tight` display typography with tight tracking, pill-shaped controls and glowing rounded cards.
+  - New `components/brand/Logo.tsx` wordmark (`CLIP ▸ VERSE`) used by the shell and the login screen.
+  - `AppShell` now has a desktop sidebar plus a mobile bottom tab bar (Overview, Discover, Jobs, Clips, More) and an "All sections" sheet; legacy `brand-purple*` tokens were remapped to lime so no screen can fall back to violet.
+  - `LoginPage`, `OverviewPage` and the shared `ui` primitives (`StatCard`, `PageHeader`, `Badge`, `EmptyState`, `Section`) rewritten to the new language.
+- **Admin promotion**:
+  - Any active admin can promote a Creator to admin (and demote them again) from **Users & Usage** with the shield action. Promotion is a plain `profiles` update guarded by RLS + the existing `prevent_role_escalation()` trigger, so it is audited and cannot be used for self-escalation by a Creator.
+  - A promoted admin can sign in on a second phone and see the same platform stats and processing state. The last active admin still cannot be removed.
+- **Supabase Free-plan guardrails** (`supabase/migrations/0003_free_plan_guardrails.sql`):
+  - 50 MB per-file storage cap and MIME allowlist on `clipverse-media`; per-user and global storage-budget trigger with human-readable errors; `admin_storage_usage()` reporting.
+  - Retention columns (`storage_path`, `thumbnail_storage_path`, `media_purged_at`) and a `housekeeping()` function for old notifications and stale rows.
+  - Worker sweep (`services/worker/src/services/retention.ts`): media objects older than the retention window are deleted and stamped, while clip rows and publishing history are kept so analytics stay correct. Runs every 15 minutes alongside an hourly DB housekeeping pass.
+  - `admin_user_usage()` now reports `storage_bytes`.
+- **Free-plan operations**:
+  - `.github/workflows/supabase-keepalive.yml` pings the project daily so it does not pause after 7 idle days.
+  - `.github/workflows/supabase-backup.yml` runs a weekly `pg_dump` and stores it as a 90-day artifact (replaces the paid backup add-on).
+  - `docs/SUPABASE_FREE_PLAN_SETUP.md`: quotas, ordered migration steps, key placement, Edge Function deploys, `ENCRYPTION_KEY`, SMTP options, keep-alive, backups, verification SQL and troubleshooting.
+
+### Changed
+- Role vocabulary unified on `admin` everywhere (database check constraint, helper `public.is_admin()`, Edge Functions, RLS policies and UI). Nothing above a normal admin is described in this public repository.
+- `UserManagementPage` copy no longer frames platform ownership as a single privileged account; it explains that admins can be promoted from any phone.
+- Chatbot knowledge base extended and re-worded: free-plan limits, storage-full, email confirmation, and "how do I add another admin?".
+
+### Fixed
+- **Public-signup privilege escalation (security)**:
+  - The 0001 signup trigger trusted `raw_user_meta_data->>'role'`, which the client controls. With signups open, `POST /auth/v1/signup {"data":{"role":"admin"}}` would have created an Admin. Roles are now assigned server-side only; privileged roles are applied afterwards by service-role Edge Functions.
+  - The "first profile becomes Admin" rule re-armed itself whenever `profiles` was emptied (delete every user → next registrant becomes admin). A one-shot `platform_settings.bootstrap_admin` marker now makes it happen exactly once.
+  - `notifications` and the `clipverse-media` storage bucket previously ignored `is_active`, so a suspended account could still read them. Both now require an active account.
+  - An Admin can no longer demote or suspend the last active Admin (lockout guard), and every role/status change is written to `audit_logs`.
+- **CI / APK pipeline (first cloud execution)**:
+  - `pnpm-lock.yaml` was never committed, so `actions/setup-node` with `cache: 'pnpm'` aborted every workflow with `Dependencies lock file is not found`. Lockfile generated and committed; all workflows now use `pnpm install --frozen-lockfile`.
+  - pnpm 12 hard-fails with `ERR_PNPM_IGNORED_BUILDS` for unapproved postinstall scripts. Declared `allowBuilds: esbuild: true` in `pnpm-workspace.yaml` (settings moved out of `package.json`).
+  - `.github/workflows/android-debug.yml` was not valid YAML: the heredoc writing `res/values/styles.xml` was un-indented and terminated the `run: |` block, so GitHub registered the workflow with zero jobs and every run failed in 0 s. Theme XML now lives in `apps/web/native/android/res/values/styles.xml` and is copied by the workflow.
+  - `android-actions/setup-android@v3` ran `sdkmanager tools`, a package Google no longer serves (`Failed to find package 'tools'`). Migrated to `@v4`; `actions/setup-java@v4` → `@v5`.
+  - `apps/web` was missing the `@clipverse/config` devDependency, so `tsc` could not resolve the shared `tsconfig.base.json`.
+  - Added `apps/web/src/vite-env.d.ts` so `import.meta.env` is typed (`TS2339` on `VITE_SUPABASE_*`).
+
+### Pending Execution / External Credentials
+- Signed **release** APK (pending `ANDROID_KEYSTORE_BASE64` / key alias / passwords secrets).
+- Live Supabase deployment & OAuth app approvals (YouTube, TikTok, Meta).
 
 ---
 

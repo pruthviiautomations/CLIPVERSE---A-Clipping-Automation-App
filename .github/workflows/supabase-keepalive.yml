@@ -1,0 +1,57 @@
+name: Supabase keep-alive
+
+# Supabase pauses a Free project after 7 days without database activity.
+# A paused project stops serving requests, so the app looks broken until the
+# owner restores it by hand. One tiny authenticated read per day keeps it awake
+# and costs nothing: the Free plan counts API requests as unlimited.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   VITE_SUPABASE_URL       e.g. https://abcdefgh.supabase.co
+#   VITE_SUPABASE_ANON_KEY  the public anon key
+# If they are missing the job exits successfully with a notice, so forks and
+# unconfigured clones do not fail.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Ping the REST endpoint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Supabase secrets are not set; skipping keep-alive."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Query the profiles table
+        if: steps.config.outputs.configured == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          # A request that reaches Postgres counts as activity even when RLS
+          # returns zero rows for the anon role.
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/profiles?select=id&limit=1")
+
+          echo "HTTP $status"
+          if [ "$status" -ge 500 ]; then
+            echo "::error::Supabase returned $status; the project may be paused."
+            exit 1
+          fi

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="cvGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#cvGrad)"/>
+  <path d="M40 44C40 39.5817 43.5817 36 48 36H80C84.4183 36 88 39.5817 88 44V84C88 88.4183 84.4183 92 80 92H48C43.5817 92 40 88.4183 40 84V44Z" stroke="white" stroke-width="6"/>
+  <path d="M56 54L74 64L56 74V54Z" fill="white"/>
+</svg>

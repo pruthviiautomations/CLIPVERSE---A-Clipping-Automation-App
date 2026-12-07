@@ -1,0 +1,65 @@
+name: Supabase backup
+
+# The Free plan has NO automatic backups and no point-in-time recovery.
+# This job is the free replacement: a weekly logical dump stored as a GitHub
+# Actions artifact (90-day retention) that can be restored with psql.
+#
+# Required repository secret:
+#   SUPABASE_DB_URL  direct connection string, e.g.
+#                    postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres
+#                    Use the direct/session port (5432), not the transaction
+#                    pooler (6543), which does not support pg_dump.
+#
+# This does not use any paid Supabase feature; the dump is made over a normal
+# Postgres connection and stored by GitHub, not by Supabase.
+
+on:
+  schedule:
+    - cron: '30 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    name: Dump the database
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configuration
+        id: config
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SUPABASE_DB_URL is not set; skipping the backup."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PostgreSQL client
+        if: steps.config.outputs.configured == 'true'
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Dump schema and data
+        if: steps.config.outputs.configured == 'true'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          stamp=$(date -u +%Y%m%d-%H%M)
+          pg_dump "$SUPABASE_DB_URL" \
+            --no-owner --no-privileges --clean --if-exists \
+            --schema=public \
+            -f "clipverse-$stamp.sql"
+          gzip -9 "clipverse-$stamp.sql"
+          ls -lh "clipverse-$stamp.sql.gz"
+
+      - name: Upload dump
+        if: steps.config.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipverse-db-backup
+          path: clipverse-*.sql.gz
+          retention-days: 90
+          if-no-files-found: error

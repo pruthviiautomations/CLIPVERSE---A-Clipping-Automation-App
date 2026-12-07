@@ -1,0 +1,36 @@
+project_id = "clipverse"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "https://clipverse.app"
+# CLIPVERSE is publicly available: anyone may create a Creator account.
+# Privileged roles are assigned server-side only (see 0002 migration).
+enable_signup = true
+enable_manual_linking = false
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+# The Free plan has no custom SMTP, and the built-in sender is rate limited.
+# Confirmation is off by default so public signup works on day one; turn it on
+# after you add SMTP (see docs/SUPABASE_FREE_PLAN_SETUP.md section 7).
+enable_confirmations = false
+
+[functions.invite-user]
+verify_jwt = true
+
+[functions.admin-user-actions]
+verify_jwt = true
+
+[functions.manage-secrets]
+verify_jwt = true
+
+[functions.oauth-connect]
+verify_jwt = true
