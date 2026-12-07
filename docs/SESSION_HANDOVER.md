@@ -14,7 +14,7 @@
 - **Phase 12 — Lime design system, Supabase Free-plan guardrails, admin promotion**
   - Whole app re-skinned to the lime-on-black design.
   - Only Free-plan Supabase features are used, and the limits are enforced in the product.
-  - The `super_admin` tier is gone: the role is now **admin**, and any admin can promote another user so stats can be watched from a second phone.
+  - There is no owner-only tier: the elevated role is simply **admin**, and any admin can promote another user so stats can be watched from a second phone.
 
 ## What Phase 12 Added
 
@@ -39,8 +39,8 @@
 - `docs/SUPABASE_FREE_PLAN_SETUP.md`: full phone-friendly setup guide; `docs/PHONE_SETUP.md` links it.
 - Paid features verified absent: no PITR, read replicas, custom domain, log drains, branching, image transformations, `pg_cron` or `pg_net`. Only `uuid-ossp` + `pgcrypto` extensions.
 
-### 3. Admin model (no "Super Admin")
-- Role vocabulary renamed `super_admin` → `admin` across migrations, `is_admin()` helper, RLS, Edge Functions, UI and docs. Nothing privileged is described as "super" in the public repository.
+### 3. Admin model (one promotable role)
+- The elevated role is simply `admin` across migrations, the `is_admin()` helper, RLS, Edge Functions, UI and docs. No owner-only tier is described in the public repository.
 - `UserManagementPage.tsx`: shield action on each user → **Make admin** / **Make creator**, with a confirmation dialog. It is a plain `profiles` update authorised by RLS and the `prevent_role_escalation()` trigger, so:
   - Creators still cannot self-promote.
   - Every change is written to `audit_logs`.

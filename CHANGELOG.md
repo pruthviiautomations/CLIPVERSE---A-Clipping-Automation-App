@@ -59,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `docs/SUPABASE_FREE_PLAN_SETUP.md`: quotas, ordered migration steps, key placement, Edge Function deploys, `ENCRYPTION_KEY`, SMTP options, keep-alive, backups, verification SQL and troubleshooting.
 
 ### Changed
-- Role vocabulary renamed from `super_admin` to `admin` everywhere (database check constraint, helper `public.is_admin()`, Edge Functions, RLS policies and UI), so no privileged "super" tier is exposed in the public repository.
+- Role vocabulary unified on `admin` everywhere (database check constraint, helper `public.is_admin()`, Edge Functions, RLS policies and UI). Nothing above a normal admin is described in this public repository.
 - `UserManagementPage` copy no longer frames platform ownership as a single privileged account; it explains that admins can be promoted from any phone.
 - Chatbot knowledge base extended and re-worded: free-plan limits, storage-full, email confirmation, and "how do I add another admin?".
 

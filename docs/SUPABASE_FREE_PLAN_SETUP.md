@@ -93,21 +93,6 @@ WHERE key IN ('bootstrap_admin', 'storage_budget_mb', 'clip_retention_days')
 ORDER BY key;
 ```
 
-### Upgrading a project created before the `admin` rename
-
-Earlier builds used the role name `super_admin`. A fresh project does not need
-this. If you already ran the old 0001, run this once **before** re-running 0002
-and 0003:
-
-```sql
-ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_role_check;
-UPDATE public.profiles SET role = 'admin' WHERE role = 'super_admin';
-ALTER TABLE public.profiles ADD CONSTRAINT profiles_role_check
-  CHECK (role IN ('admin', 'creator'));
-```
-
-Then run `0002` and `0003` again — both are safe to re-run.
-
 ---
 
 ## 4. Get the keys — and never swap them
