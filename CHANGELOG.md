@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Contact placeholder**: README includes a clearly marked support email placeholder for suggestions, questions, bug reports, security concerns, and complaints.
 - **Responsible-use documentation**: README now clearly explains user data ownership, credential protection, backups, copyright/platform compliance, AI review requirements, and the software-as-is limitation of liability.
 - **Gameplay clipping and post-publish scoring**:
   - Discover now offers Gaming Highlights and General Clips modes, with an optional game title.
