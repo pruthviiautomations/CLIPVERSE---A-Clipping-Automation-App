@@ -72,11 +72,7 @@ that cannot legally be excluded in your jurisdiction.
 For suggestions, setup questions, bug reports, security concerns, or complaints
 about the app or repository, contact:
 
-**Email:** `YOUR_SUPPORT_EMAIL@example.com`
-
-Replace `YOUR_SUPPORT_EMAIL@example.com` with your real support email before
-sharing or promoting this repository. Do not include passwords, API keys,
-service-role keys, OAuth tokens, or private user data in support messages.
+**Email:** `support.clipverse@gmail.com`
 
 ---
 
