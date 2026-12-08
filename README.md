@@ -21,6 +21,52 @@
 
 With CLIPVERSE, content creators, media teams, and agencies can automatically discover the most engaging moments in videos, generate high-quality vertical clips, add dynamic subtitles, optimize content for 9:16 mobile formats, and publish across multiple social media platforms — all from a single centralized dashboard.
 
+## ⚠️ Important: read before using CLIPVERSE
+
+CLIPVERSE is open-source software provided for self-hosting and personal or
+commercial use. It is supplied **as-is**, without a promise that processing,
+storage, publishing, analytics, backups, or third-party services will always be
+available or error-free. Read [LICENSE](LICENSE) for the complete license terms.
+
+CLIPVERSE does not replace your responsibility for the systems and accounts you
+connect to it. You are responsible for:
+
+- Creating and maintaining your own Supabase project, worker/server, storage,
+  backups, encryption keys, and recovery plan.
+- Protecting your passwords, API keys, OAuth tokens, service-role keys, GitHub
+  secrets, and other credentials. Never paste a service-role or private key into
+  the app, an issue, a public repository, or a public post.
+- Checking that your source videos, music, images, captions, voices, and clips
+  are yours or properly licensed. Do not download, transform, or publish content
+  that you do not have permission to use.
+- Following the terms, copyright rules, privacy laws, advertising rules, age
+  restrictions, and API policies of every platform you connect, including
+  YouTube, TikTok, Instagram, Facebook, Twitch, Supabase, GitHub, and any AI
+  provider.
+- Reviewing every generated clip, caption, score, scheduled post, and public
+  URL before publishing. AI results and platform analytics can be inaccurate.
+- Monitoring quotas, billing, retention settings, third-party API changes, and
+  account permissions. A free plan can pause, reach limits, or delete expired
+  media according to its configured retention rules.
+- Making independent backups before migration, deletion, account changes, or
+  changing encryption keys. CLIPVERSE cannot recover data that your provider,
+  account, storage bucket, or backup does not retain.
+
+Do not use CLIPVERSE for emergency services, safety-critical decisions,
+regulated records, or sensitive personal data unless you have independently
+reviewed and secured the complete deployment. Public video URLs must be
+accessible without bypassing DRM, authentication, paywalls, or platform access
+controls.
+
+To the maximum extent permitted by applicable law, the CLIPVERSE project,
+contributors, maintainers, and associated individuals are not responsible for
+data loss, corrupted files, leaked credentials, account suspension, copyright
+claims, privacy incidents, missed or incorrect posts, inaccurate analytics,
+third-party outages, AI errors, platform policy violations, or costs caused by
+your use, configuration, hosting, or connected services. You use and operate
+the software at your own risk. This notice does not remove rights or remedies
+that cannot legally be excluded in your jurisdiction.
+
 ---
 
 ## 🔑 Connect Supabase — login setup & API key

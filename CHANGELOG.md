@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Responsible-use documentation**: README now clearly explains user data ownership, credential protection, backups, copyright/platform compliance, AI review requirements, and the software-as-is limitation of liability.
 - **Gameplay clipping and post-publish scoring**:
   - Discover now offers Gaming Highlights and General Clips modes, with an optional game title.
   - Public video URLs are routed through `yt-dlp` where supported; direct URLs are accepted only when they return a video MIME type. DRM and private-content bypassing is not attempted.
