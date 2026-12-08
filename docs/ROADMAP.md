@@ -75,6 +75,7 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] Settings → **Account**: provider/role badges, workspace ref, masked anon key, credential sync status, guest warning, **Switch account**, **Sign out** with confirmation
 - [x] In-app update checker: baked version/commit/time, public GitHub release fetch, 6-hour auto-check, foreground re-check, dismissible banner, **Settings → App updates** with manual check and APK link
 - [x] Android workflow: `versionCode` from run number, release body with commit SHA, deep-link intent filter
+- [x] Versioned APK filenames: `CLIPVERSE-debug-v<version>.apk`, `CLIPVERSE-demo-v<version>.apk`, and `CLIPVERSE-release-v<version>.apk` (root `package.json` is the version source; demo APK naming is reserved for a future demo APK workflow)
 - [x] Unit tests for release parsing/comparison and error mapping (`pnpm --filter @clipverse/web test`)
 - [ ] Live OAuth/guest and update-prompt test on a device against a real Supabase project
 

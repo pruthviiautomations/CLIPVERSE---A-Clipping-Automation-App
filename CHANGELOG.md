@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Versioned Android artifacts**: debug and signed release APKs now use `CLIPVERSE-<type>-v<root-package-version>.apk`; the app update checker follows the versioned debug asset.
 - **Contact placeholder**: README includes a clearly marked support email placeholder for suggestions, questions, bug reports, security concerns, and complaints.
 - **Responsible-use documentation**: README now clearly explains user data ownership, credential protection, backups, copyright/platform compliance, AI review requirements, and the software-as-is limitation of liability.
 - **Gameplay clipping and post-publish scoring**:

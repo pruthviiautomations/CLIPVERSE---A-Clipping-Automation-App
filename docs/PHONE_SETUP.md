@@ -43,7 +43,7 @@ Because Android phones do not have enough disk/RAM for Android Studio + Gradle b
      - `ANDROID_KEY_PASSWORD`
      - `ANDROID_STORE_PASSWORD`
 3. Open the **Actions** tab on GitHub → run **Build Android Debug APK**.
-4. Once green, open **Releases** (or the workflow Artifact) on GitHub from your phone browser and download `clipverse-debug.apk` to install!
+4. Once green, open **Releases** (or the workflow Artifact) on GitHub from your phone browser and download `CLIPVERSE-debug-v<version>.apk` to install!
 
 ---
 

@@ -8,7 +8,6 @@ import {
 
 export const UPDATE_REPO = 'pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App';
 export const UPDATE_TAG = 'debug-latest';
-export const APK_ASSET = 'clipverse-debug.apk';
 
 /** Automatic checks are cheap but not free; GitHub allows 60 anonymous API calls/h. */
 export const AUTO_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -18,6 +17,7 @@ const LAST_CHECK_KEY = 'cv_update_last_check';
 const DISMISSED_KEY = 'cv_update_dismissed';
 
 export const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
+export const APK_ASSET = `CLIPVERSE-debug-v${APP_VERSION}.apk`;
 export const BUILD_COMMIT = typeof __BUILD_COMMIT__ !== 'undefined' ? __BUILD_COMMIT__ : 'dev';
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ !== 'undefined' ? __BUILD_NUMBER__ : '';
 export const BUILD_TIME = typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : '';

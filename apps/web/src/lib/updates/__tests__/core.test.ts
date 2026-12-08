@@ -24,8 +24,8 @@ const RELEASE: GitHubRelease = {
   ].join('\n'),
   assets: [
     {
-      name: 'clipverse-debug.apk',
-      browser_download_url: 'https://github.com/example/releases/download/debug-latest/clipverse-debug.apk',
+      name: 'CLIPVERSE-debug-v0.1.0.apk',
+      browser_download_url: 'https://github.com/example/releases/download/debug-latest/CLIPVERSE-debug-v0.1.0.apk',
       updated_at: '2026-12-08T05:02:00Z',
       size: 5_200_000,
     },
@@ -52,15 +52,15 @@ describe('parseCommit', () => {
 
 describe('parseRelease', () => {
   it('selects the APK asset and its upload time', () => {
-    const release = parseRelease(RELEASE, 'clipverse-debug.apk');
-    expect(release.downloadUrl).toContain('clipverse-debug.apk');
-    expect(release.downloadName).toBe('clipverse-debug.apk');
+    const release = parseRelease(RELEASE, 'CLIPVERSE-debug-v0.1.0.apk');
+    expect(release.downloadUrl).toContain('CLIPVERSE-debug-v0.1.0.apk');
+    expect(release.downloadName).toBe('CLIPVERSE-debug-v0.1.0.apk');
     expect(release.updatedAt).toBe('2026-12-08T05:02:00.000Z');
     expect(release.commit).toBe('0123456789abcdef0123456789abcdef01234567');
   });
 
   it('strips build metadata from human notes', () => {
-    const release = parseRelease(RELEASE, 'clipverse-debug.apk');
+    const release = parseRelease(RELEASE, 'CLIPVERSE-debug-v0.1.0.apk');
     expect(release.notes).toContain('Automatic build');
     expect(release.notes).toContain('keeps the app');
     expect(release.notes).not.toContain('Commit:');
@@ -70,14 +70,14 @@ describe('parseRelease', () => {
   it('handles a release without the APK asset', () => {
     const release = parseRelease(
       { ...RELEASE, assets: [RELEASE.assets![1]] },
-      'clipverse-debug.apk'
+      'CLIPVERSE-debug-v0.1.0.apk'
     );
     expect(release.downloadUrl).toBeNull();
   });
 });
 
 describe('isUpdateAvailable', () => {
-  const release = parseRelease(RELEASE, 'clipverse-debug.apk');
+  const release = parseRelease(RELEASE, 'CLIPVERSE-debug-v0.1.0.apk');
 
   it('is false when the running build is the same commit', () => {
     expect(

@@ -16,7 +16,8 @@ function resolveCommit(): string {
   }
 }
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+// The root package version is the single source of truth for web and APK builds.
+const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
   version?: string;
 };
 

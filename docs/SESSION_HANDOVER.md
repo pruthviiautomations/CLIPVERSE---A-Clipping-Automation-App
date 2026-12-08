@@ -9,7 +9,7 @@
 - **Date**: 2026-12-08
 - **Active Branch**: `develop` (Phase 14 changes verified locally; commit pending)
 - **Default Branch**: `main` remains the last released stable tree; Phase 14 is currently on local `develop` and is not yet released to `main`.
-- **Releases**: `debug-latest` → `clipverse-debug.apk` (~5.2 MB, rebuilt from the latest `main` on every push); `demo-latest` → `clipverse-setup-assistant.mp4` (~1.6 MB), `setup-assistant-demo.gif` (~2.3 MB), `frame-14s.png` (~0.5 MB).
+- **Releases**: `debug-latest` → `CLIPVERSE-debug-v<package-version>.apk`; signed releases → `CLIPVERSE-release-v<package-version>.apk`; demo assets remain `clipverse-setup-assistant.mp4`, `setup-assistant-demo.gif`, and `frame-14s.png`.
 
 ## Last Completed Milestone
 - **Phase 12 — Lime design system, Supabase Free-plan guardrails, admin promotion**

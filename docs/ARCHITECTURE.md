@@ -80,7 +80,7 @@ flowchart TD
 
 ### 2.6 In-App Update Checker
 - **Build identity**: Vite injects `__APP_VERSION__`, the short `__BUILD_COMMIT__`, `__BUILD_NUMBER__` (CI run number) and `__BUILD_TIME__` at compile time.
-- **Published build**: the Android workflow rewrites the `debug-latest` GitHub release on every push, bumps `versionCode` from the run number (so Android installs it as an update), and writes `Commit: <sha>` into the release body.
+- **Published build**: the Android workflow rewrites the `debug-latest` GitHub release on every main push, reads the root `package.json` version, publishes `CLIPVERSE-debug-v<version>.apk`, bumps `versionCode` from the run number (so Android installs it as an update), and writes `Commit: <sha>` into the release body. Signed tags publish `CLIPVERSE-release-v<version>.apk`.
 - **Check**: `fetchLatestRelease()` reads the public GitHub API (no token, no secrets), compares commit prefixes first and asset timestamps as a fallback, and reports `available` / `current` / `error`. Checks run shortly after launch, every 6 hours, on foreground, and on demand from Settings.
 - **Surfacing**: a dismissible `UpdateBanner` sits at the top of the shell and a Settings → **App updates** card shows the installed version/commit, the auto-check toggle, last-check time and the APK download link.
 

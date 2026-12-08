@@ -32,6 +32,18 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Read app version
+        id: app_version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'; then
+            echo "Invalid package version: $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "apk_name=CLIPVERSE-debug-v${VERSION}.apk" >> "$GITHUB_OUTPUT"
+          echo "Building CLIPVERSE debug version $VERSION"
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
@@ -87,7 +99,7 @@ jobs:
           # Android only installs an APK as an update when versionCode increases.
           VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))
           sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
-          sed -i -E 's/versionName "[^"]*"/versionName "0.1.0"/' android/app/build.gradle
+          sed -i -E 's/versionName "[^"]*"/versionName "${{ steps.app_version.outputs.version }}"/' android/app/build.gradle
           grep -nE "versionCode|versionName" android/app/build.gradle
 
           mkdir -p android/app/src/main/res/values
@@ -108,14 +120,14 @@ jobs:
         run: |
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK_PATH"
-          cp "$APK_PATH" clipverse-debug.apk
-          ls -lh clipverse-debug.apk
+          cp "$APK_PATH" "${{ steps.app_version.outputs.apk_name }}"
+          ls -lh "${{ steps.app_version.outputs.apk_name }}"
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: clipverse-debug-apk
-          path: apps/web/clipverse-debug.apk
+          name: CLIPVERSE-debug-v${{ steps.app_version.outputs.version }}
+          path: apps/web/${{ steps.app_version.outputs.apk_name }}
           retention-days: 30
 
       - name: Publish Debug APK to GitHub Releases
@@ -133,6 +145,6 @@ jobs:
             Workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
             Install this APK over the previous one — Android keeps the app's data.
-          files: apps/web/clipverse-debug.apk
+          files: apps/web/${{ steps.app_version.outputs.apk_name }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

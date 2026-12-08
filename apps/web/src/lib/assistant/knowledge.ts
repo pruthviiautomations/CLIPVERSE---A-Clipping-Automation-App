@@ -235,7 +235,7 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
     steps: [
       'Push to develop (or run the workflow manually from the Actions tab).',
       'Wait for "Build Android Debug APK" to finish green.',
-      'Download clipverse-debug.apk from Releases → debug-latest, or from the run’s Artifacts.',
+      'Download CLIPVERSE-debug-v<version>.apk from Releases → debug-latest, or from the run’s Artifacts.',
       'On the phone, allow "Install unknown apps" for your browser/file manager, then open the APK.',
     ],
     code: {
