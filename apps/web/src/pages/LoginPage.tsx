@@ -194,7 +194,7 @@ export function LoginPage() {
           </button>
         </div>
 
-        <p className="text-text-disabled text-xs text-center leading-relaxed mt-8">
+        <p className="text-text-muted text-xs text-center leading-relaxed mt-8">
           Forgot your password? Ask an admin to send a reset link from the Supabase dashboard.
           <br />
           Accounts are free. Anyone can join, and an existing admin can promote you later.

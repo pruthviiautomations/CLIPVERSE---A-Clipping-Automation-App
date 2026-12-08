@@ -1,6 +1,7 @@
 {
   "name": "clipverse-monorepo",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "CLIPVERSE — AI-Powered Short-Form Content Automation Platform",
   "packageManager": "pnpm@12.23.0",

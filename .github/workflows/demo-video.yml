@@ -73,6 +73,13 @@ jobs:
             -movflags +faststart demo/clipverse-setup-assistant.mp4
           ls -lh demo/
 
+      - name: Build inline GIF preview
+        run: |
+          ffmpeg -y -i demo/clipverse-setup-assistant.mp4 \
+            -vf "fps=8,scale=320:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer" \
+            -loop 0 demo/setup-assistant-demo.gif
+          ls -lh demo/
+
       - name: Extract preview frames
         run: |
           mkdir -p preview
@@ -88,6 +95,7 @@ jobs:
           name: setup-assistant-walkthrough
           path: |
             demo/clipverse-setup-assistant.mp4
+            demo/setup-assistant-demo.gif
             preview/*.png
           retention-days: 90
           if-no-files-found: error
@@ -106,6 +114,7 @@ jobs:
             The app never asks for, stores, or transmits real credentials.
           files: |
             demo/clipverse-setup-assistant.mp4
+            demo/setup-assistant-demo.gif
             preview/frame-14s.png
           prerelease: true
           make_latest: false

@@ -63,6 +63,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - New `.github/workflows/demo-video.yml` records the real Setup Assistant UI with Playwright (phone viewport, tutorial captions), converts it to MP4 with FFmpeg, and publishes it to the `demo-latest` release with a poster frame. `scripts/demo/record-setup-assistant.cjs` is the recorder.
   - The APK, keep-alive and backup workflows accept either `VITE_SUPABASE_*` or the older `SUPABASE_*` secret names, so one configured pair is enough.
 
+- **License & accessibility**:
+  - `LICENSE` (MIT) and `license: MIT` in every workspace `package.json`; README now states the license instead of "pending".
+  - `ACCESSIBILITY.md`: measured contrast table for every text token, implemented features, known gaps (focus trap, 32 px icon targets, colour-only charts, no axe CI) and a verification checklist.
+  - Contrast fixes: `text.muted` moved to `#82828B` (4.68–5.23:1, AA), placeholders and small helper text no longer use the 2.3:1 disabled colour.
+  - `prefers-reduced-motion` support, a **Skip to content** link, labelled `<nav>` landmarks, `Escape`/`aria-modal` on the assistant dialog, and `user-scalable=no` removed so browser zoom works.
+
 ### Changed
 - Role vocabulary unified on `admin` everywhere (database check constraint, helper `public.is_admin()`, Edge Functions, RLS policies and UI). Nothing above a normal admin is described in this public repository.
 - `UserManagementPage` copy no longer frames platform ownership as a single privileged account; it explains that admins can be promoted from any phone.

@@ -37,6 +37,7 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 ### 1. Repository & Governance
 - [x] `AGENTS.md` (including Section 10: Session Handover Protocol)
 - [x] `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `.editorconfig`, `.gitignore`
+- [x] `LICENSE` (MIT) and `ACCESSIBILITY.md` (contrast data, gaps, verification steps)
 - [x] `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/PHONE_SETUP.md`, `docs/SESSION_HANDOVER.md`, `CHANGELOG.md`
 
 ### 2. Android Mobile Control Center (`apps/web`)

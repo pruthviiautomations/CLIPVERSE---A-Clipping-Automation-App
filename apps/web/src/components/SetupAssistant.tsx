@@ -77,7 +77,7 @@ function AnswerBlock({ answer }: { answer: KnowledgeAnswer }) {
       {answer.code && (
         <div className="rounded-xl border border-border-subtle bg-bg-primary/70 overflow-hidden">
           <div className="flex items-center justify-between px-3 py-2 border-b border-border-subtle">
-            <span className="text-[11px] uppercase tracking-wider text-text-disabled font-semibold">
+            <span className="text-[11px] uppercase tracking-wider text-text-muted font-semibold">
               {answer.code.label ?? answer.code.language}
             </span>
             <CopyButton value={answer.code.content} />
@@ -128,6 +128,16 @@ export function SetupAssistant() {
 
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
+  }, [isOpen]);
+
+  // Escape closes the panel, matching the aria-modal dialog semantics.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
   function ask(rawQuestion: string) {
@@ -187,6 +197,7 @@ export function SetupAssistant() {
                        bg-bg-secondary border-t md:border border-border-default md:rounded-2xl shadow-card
                        flex flex-col overflow-hidden rounded-t-2xl"
             role="dialog"
+            aria-modal="true"
             aria-label="CLIPVERSE setup assistant"
           >
             {/* Header */}
@@ -250,7 +261,7 @@ export function SetupAssistant() {
 
               {showSuggestions && (
                 <div className="space-y-1.5 pt-1">
-                  <p className="text-[11px] text-text-disabled px-1">Try one of these:</p>
+                  <p className="text-[11px] text-text-muted px-1">Try one of these:</p>
                   {suggestions.map(topic => (
                     <button
                       key={topic.id}
@@ -294,7 +305,7 @@ export function SetupAssistant() {
                   <Send size={16} />
                 </button>
               </div>
-              <p className="text-text-disabled text-[10px] mt-1.5 leading-relaxed">
+              <p className="text-text-muted text-[10px] mt-1.5 leading-relaxed">
                 Fixed knowledge base — no general chat, no credentials.
               </p>
             </form>

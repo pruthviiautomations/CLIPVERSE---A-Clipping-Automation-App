@@ -1,6 +1,7 @@
 {
   "name": "@clipverse/shared",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Shared types and utility functions for CLIPVERSE",
   "main": "./src/index.ts",

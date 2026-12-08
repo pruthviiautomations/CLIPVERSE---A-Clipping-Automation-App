@@ -47,7 +47,13 @@
   - The last active admin cannot be demoted or suspended.
 - A promoted admin signs in on their own phone and sees **Users & Usage** plus the same processing/stat views.
 
-### 4. Assistant knowledge
+### 4. License, accessibility & README
+- `LICENSE` (MIT), `license` field in all workspace manifests, README license section.
+- `ACCESSIBILITY.md` with measured contrast ratios, implemented features and an honest gap list; README links it.
+- Code: `prefers-reduced-motion`, skip link, `<nav>` labels, assistant `Escape`/`aria-modal`, `text.muted` raised to `#82828B`, placeholder contrast fixed, `user-scalable=no` removed.
+- README has a new "Connect Supabase — login setup & API key" section with the 4-step path and the inline GIF + MP4 walkthrough.
+
+### 5. Assistant knowledge
 - `apps/web/src/lib/assistant/knowledge.ts`: topics for free-plan limits, storage full, email confirmation, and "how do I add another admin?". Still an allowlist — no LLM, no network, no key.
 - Recorded walkthrough: `.github/workflows/demo-video.yml` drives the built app with Playwright, writes tutorial captions, converts the WebM to MP4 and publishes it to the `demo-latest` release (`clipverse-setup-assistant.mp4` + `frame-14s.png`). It answers *"where do i find my supabase anon key"*. The README, PHONE_SETUP and the free-plan guide link to it.
 - README badges are live shields.io endpoints, so stars/forks/issues/CI/last-commit are always what GitHub reports.
@@ -56,7 +62,7 @@
 - Design: `apps/web/tailwind.config.js`, `apps/web/index.html`, `apps/web/src/index.css`, `apps/web/src/components/brand/Logo.tsx` (**new**), `components/layout/AppShell.tsx`, `components/ui/index.tsx`, `pages/LoginPage.tsx`, `pages/OverviewPage.tsx`, plus token/hex updates in the remaining pages.
 - Free plan: `supabase/migrations/0003_free_plan_guardrails.sql` (**new**), `services/worker/src/services/retention.ts` (**new**), `services/worker/src/index.ts`, `services/worker/src/services/processor.ts`, `apps/web/src/pages/UserManagementPage.tsx`, `apps/web/src/pages/ClipsLibraryPage.tsx`, `apps/web/src/lib/supabase.ts`.
 - Admin model: `supabase/migrations/0001_initial_schema.sql`, `supabase/migrations/0002_public_access_and_admin_controls.sql`, `supabase/functions/_shared/auth.ts`, `supabase/functions/{invite-user,manage-secrets,admin-user-actions}/index.ts`, `apps/web/src/{App.tsx,contexts/AuthContext.tsx,pages/*}`.
-- Ops/docs: `.github/workflows/supabase-keepalive.yml` (**new**), `.github/workflows/supabase-backup.yml` (**new**), `.github/workflows/demo-video.yml` (**new**), `scripts/demo/record-setup-assistant.cjs` (**new**), `docs/SUPABASE_FREE_PLAN_SETUP.md` (**new**), `docs/PHONE_SETUP.md`, `README.md` (badges + walkthrough links), `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/SESSION_HANDOVER.md`.
+- Ops/docs: `.github/workflows/supabase-keepalive.yml` (**new**), `.github/workflows/supabase-backup.yml` (**new**), `.github/workflows/demo-video.yml` (**new**), `scripts/demo/record-setup-assistant.cjs` (**new**), `LICENSE` (**new**), `ACCESSIBILITY.md` (**new**), `docs/SUPABASE_FREE_PLAN_SETUP.md` (**new**), `docs/PHONE_SETUP.md`, `README.md` (badges, login setup, walkthrough, license), `CHANGELOG.md`, `docs/ROADMAP.md`, `docs/SESSION_HANDOVER.md`.
 
 ## Tests Performed and Results
 - `pnpm type-check` → **PASSED** (4/4 packages).
@@ -69,6 +75,7 @@
   - Free-plan suite: per-user quota rejects an over-budget upload ("This account has used 95 of its 250 MB clip storage"); global budget rejects uploads when the budget is lowered; `admin_storage_usage()` returns 0 rows for a non-admin; `housekeeping()` deletes a 40-day-old notification; bucket limit/allowlist applied.
 - Not executable locally: Gradle APK build (validated in GitHub Actions), live Supabase/Edge Function runtime, visual browser check (no desktop browser attached), and the demo recorder (no local Chromium/FFmpeg — it runs in Actions).
 - **Demo workflow** (`demo-video.yml`) run 3 times end to end: Playwright install, recording, FFmpeg conversion, artifact upload and release publish all green. Preview frames were downloaded and inspected — the Setup screen, assistant panel, question bubble, numbered answer and copy button all render correctly at 720×1600, with no letterboxing.
+- **Accessibility pass**: every text token recomputed against the three surfaces (results in `ACCESSIBILITY.md`); `text.muted` now ≥ 4.68:1 and placeholders ≥ 4.68:1. `pnpm --filter @clipverse/web build` passes after the skip link, reduced-motion CSS, dialog `Escape`/`aria-modal`, `<nav>` labels and `user-scalable` change.
 
 ## Known Errors / Blockers
 1. **No GitHub repo secrets** (`gh secret list` is empty) — `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are not baked into the APK, so the installed app opens the Setup screen. Public signup and the redesign in a live APK only work after those two secrets exist.

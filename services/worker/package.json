@@ -1,6 +1,7 @@
 {
   "name": "@clipverse/worker",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "CLIPVERSE 24/7 Cloud Video Processing & Automation Worker",
   "main": "dist/index.js",
