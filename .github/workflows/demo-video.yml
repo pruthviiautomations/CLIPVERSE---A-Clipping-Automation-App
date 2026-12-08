@@ -79,8 +79,6 @@ jobs:
             -vf "fps=8,scale=320:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer" \
             -loop 0 demo/setup-assistant-demo.gif
           ls -lh demo/
-          # QA: the first GIF frame must match the recording, not a blank canvas.
-          ffmpeg -y -i demo/setup-assistant-demo.gif -frames:v 1 preview/gif-first.png >/dev/null 2>&1 || true
 
       - name: Extract preview frames
         run: |
@@ -89,6 +87,10 @@ jobs:
             ffmpeg -y -ss "$t" -i demo/clipverse-setup-assistant.mp4 \
               -frames:v 1 "preview/frame-${t}s.png" >/dev/null 2>&1 || true
           done
+          # Gate: the GIF must decode and contain the real UI, not a blank canvas.
+          # Sample at 2s so a legitimate fade-in at t=0 is not mistaken for a bug.
+          ffmpeg -y -ss 2 -i demo/setup-assistant-demo.gif -frames:v 1 preview/gif-frame-2s.png
+          test "$(stat -c%s preview/gif-frame-2s.png)" -gt 20000
           ls -lh preview/
 
       - name: Upload the artifact

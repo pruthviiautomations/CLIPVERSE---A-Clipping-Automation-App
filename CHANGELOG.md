@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - README now carries live shields.io badges for CI status, stars, forks, open issues and last commit, so the public page reflects GitHub itself instead of a hand-written snapshot.
   - New `.github/workflows/demo-video.yml` records the real Setup Assistant UI with Playwright (phone viewport, tutorial captions), converts it to MP4 with FFmpeg, and publishes it to the `demo-latest` release with a poster frame. `scripts/demo/record-setup-assistant.cjs` is the recorder.
   - The APK, keep-alive and backup workflows accept either `VITE_SUPABASE_*` or the older `SUPABASE_*` secret names, so one configured pair is enough.
+  - The workflow also builds an inline GIF (`setup-assistant-demo.gif`, ~2 MB) and fails the run if the encoded GIF cannot be decoded or samples as a blank frame, so the README preview can never silently break.
 
 - **License & accessibility**:
   - `LICENSE` (MIT) and `license: MIT` in every workspace `package.json`; README now states the license instead of "pending".
