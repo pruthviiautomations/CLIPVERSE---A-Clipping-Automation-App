@@ -11,6 +11,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App?color=C6F63C&labelColor=0A0B05)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/commits/main)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?labelColor=0A0B05)](#-technology-stack)
 [![Supabase Free](https://img.shields.io/badge/Supabase-Free%20plan-C6F63C?labelColor=0A0B05)](docs/SUPABASE_FREE_PLAN_SETUP.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-C6F63C?labelColor=0A0B05)](LICENSE)
 
 ---
 
