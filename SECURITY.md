@@ -21,7 +21,7 @@ Only the latest release and the current `main` branch receive security patches.
 
 If you believe you have discovered a vulnerability in CLIPVERSE:
 
-1. **Email the Maintainers**: Send details to `myphotosbackup227@gmail.com` with the subject line `[SECURITY] CLIPVERSE Vulnerability Report`.
+1. **Email the Maintainers**: Send details to `kannaripruthvi@gmail.com` with the subject line `[SECURITY] CLIPVERSE Vulnerability Report`.
 2. **Include Details**:
    - Description of the vulnerability and its potential impact.
    - Step-by-step reproduction instructions or a minimal proof of concept (PoC).
