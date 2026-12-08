@@ -8,8 +8,8 @@
 ## Last Updated
 - **Date**: 2026-12-08
 - **Active Branch**: `develop` (clean, in sync with `origin`)
-- **Default Branch**: `main` at `4132d60` — same verified tree as `develop`; CI and the Android debug build are green on that commit.
-- **Releases**: `debug-latest` → `clipverse-debug.apk` (5,176,750 B, built from `4132d60`); `demo-latest` → `clipverse-setup-assistant.mp4` (1,583,152 B), `setup-assistant-demo.gif` (2,283,481 B), `frame-14s.png`.
+- **Default Branch**: `main` at `2dada0e` — same verified tree as `develop`; CI and the Android debug build are green on that commit.
+- **Releases**: `debug-latest` → `clipverse-debug.apk` (5,176,751 B, built from `2dada0e`); `demo-latest` → `clipverse-setup-assistant.mp4` (1,583,152 B), `setup-assistant-demo.gif` (2,283,481 B), `frame-14s.png` (503,481 B).
 
 ## Last Completed Milestone
 - **Phase 12 — Lime design system, Supabase Free-plan guardrails, admin promotion**
@@ -53,6 +53,7 @@
 - `ACCESSIBILITY.md` with measured contrast ratios, implemented features and an honest gap list; README links it.
 - Code: `prefers-reduced-motion`, skip link, `<nav>` labels, assistant `Escape`/`aria-modal`, `text.muted` raised to `#82828B`, placeholder contrast fixed, `user-scalable=no` removed.
 - README has a new "Connect Supabase — login setup & API key" section with the 4-step path and the inline GIF + MP4 walkthrough.
+- Documentation accuracy pass: README stack table, `docs/ARCHITECTURE.md` and `docs/DEVELOPMENT.md` now describe the real stack (React + Vite + Capacitor, Supabase, Postgres `FOR UPDATE SKIP LOCKED` job locking, FFmpeg/Whisper/GPT-4o); `.env.example` lists only variables the code reads.
 
 ### 5. Assistant knowledge
 - `apps/web/src/lib/assistant/knowledge.ts`: topics for free-plan limits, storage full, email confirmation, and "how do I add another admin?". Still an allowlist — no LLM, no network, no key.
