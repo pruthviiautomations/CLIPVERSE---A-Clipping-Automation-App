@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 import { createReadStream } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { SocialPlatform, type HighlightCandidate, type WordTimestamp } from '@clipverse/shared';
+import { SocialPlatform, type ClipContentMode, type HighlightCandidate, type WordTimestamp } from '@clipverse/shared';
 
 function formatSrtTimestamp(seconds: number): string {
   const clamped = Math.max(0, seconds);
@@ -76,7 +76,8 @@ export async function detectViralHighlights(
   words: WordTimestamp[],
   apiKey: string,
   minDurationSec: number,
-  maxDurationSec: number
+  maxDurationSec: number,
+  options: { contentMode?: ClipContentMode; gameTitle?: string } = {}
 ): Promise<HighlightCandidate[]> {
   if (!transcript.trim()) return [];
 
@@ -86,6 +87,10 @@ export async function detectViralHighlights(
     .map(w => `[${Math.round(w.start)}s] ${w.word}`)
     .join(' ');
 
+  const modeGuidance = options.contentMode === 'gaming'
+    ? `This is gameplay content${options.gameTitle ? ` from ${options.gameTitle}` : ''}. Prioritize clutch plays, eliminations, wins, fails, reactions, tactics, surprising outcomes, and moments that make sense without long setup. Avoid selecting quiet travel, menus, loading screens, or repetitive grinding.`
+    : 'Prioritize self-contained moments with a clear setup, payoff, emotion, insight, or surprise.';
+
   const completion = await client.chat.completions.create({
     model: 'gpt-4o-mini',
     response_format: { type: 'json_object' },
@@ -93,7 +98,7 @@ export async function detectViralHighlights(
       {
         role: 'system',
         content:
-          'You are an expert gaming & short-form video editor. Identify the top 3-5 self-contained viral short-form clip segments from the transcript. Return strict JSON: {"highlights":[{"startTime":number,"endTime":number,"hookScore":number,"viralityScore":number,"headline":string,"summary":string,"suggestedHashtags":string[]}]}. Scores are 1-10. Each duration must be between ' +
+          'You are an expert short-form video editor. Identify the top 3-5 self-contained viral short-form clip segments from the transcript. ' + modeGuidance + ' Return strict JSON: {"highlights":[{"startTime":number,"endTime":number,"hookScore":number,"viralityScore":number,"headline":string,"summary":string,"suggestedHashtags":string[]}]}. Scores are 1-10. Each duration must be between ' +
           `${minDurationSec} and ${maxDurationSec} seconds.`,
       },
       {

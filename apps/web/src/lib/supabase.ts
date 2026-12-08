@@ -89,6 +89,8 @@ export type Database = {
           source_video_url: string;
           source_title: string | null;
           engine: string;
+          content_mode: 'general' | 'gaming';
+          game_title: string | null;
           status: 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled';
           progress: number;
           clips_generated: number;
@@ -110,6 +112,8 @@ export type Database = {
           duration_seconds: number;
           hook_score: number;
           virality_score: number;
+          performance_score: number;
+          performance_scored_at: string | null;
           has_captions: boolean;
           aspect_ratio: string;
           resolution: string;

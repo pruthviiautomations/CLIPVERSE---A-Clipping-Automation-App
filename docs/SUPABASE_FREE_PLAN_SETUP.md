@@ -56,7 +56,7 @@ You now have a **project ref**, visible in the URL:
 
 ---
 
-## 3. Run the four migrations — in this order
+## 3. Run the five migrations — in this order
 
 Supabase dashboard → **SQL Editor** → **New query**. Paste the whole file, press
 **Run**, wait for *"Success. No rows returned"*, then repeat for the next one.
@@ -67,11 +67,12 @@ Supabase dashboard → **SQL Editor** → **New query**. Paste the whole file, p
 | 2 | `supabase/migrations/0002_public_access_and_admin_controls.sql` | public-signup safety, revocation, per-user usage |
 | 3 | `supabase/migrations/0003_free_plan_guardrails.sql` | storage quotas, retention, admin storage report |
 | 4 | `supabase/migrations/0004_account_connections.sql` | per-account workspace connection, OAuth/guest profile names |
+| 5 | `supabase/migrations/0005_gameplay_and_performance_scoring.sql` | gaming job mode, public-URL pipeline fields, analytics-triggered performance scores |
 
 **Do not enable signups before 0002 has run.** 0001 alone trusts the role value
 the client sends at signup; 0002 removes that path. Running them out of order
 briefly reopens a privilege-escalation hole, and 0003 will fail because it
-extends a function created by 0002. 0004 is additive and safe to re-run.
+extends a function created by 0002. 0004 and 0005 are additive and safe to re-run.
 
 If you prefer the CLI:
 

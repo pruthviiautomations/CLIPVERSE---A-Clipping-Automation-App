@@ -7,8 +7,8 @@
 
 ## Last Updated
 - **Date**: 2026-12-08
-- **Active Branch**: `develop` (Phase 13 changes verified locally; commit pending)
-- **Default Branch**: `main` and `develop` share the same verified tree; CI and the Android debug build are green on the current head.
+- **Active Branch**: `develop` (Phase 14 changes verified locally; commit pending)
+- **Default Branch**: `main` remains the last released stable tree; Phase 14 is currently on local `develop` and is not yet released to `main`.
 - **Releases**: `debug-latest` → `clipverse-debug.apk` (~5.2 MB, rebuilt from the latest `main` on every push); `demo-latest` → `clipverse-setup-assistant.mp4` (~1.6 MB), `setup-assistant-demo.gif` (~2.3 MB), `frame-14s.png` (~0.5 MB).
 
 ## Last Completed Milestone
@@ -19,6 +19,19 @@
 
 - **Phase 13 — Google/GitHub/guest accounts, per-account credentials, in-app updates**
   - Verified locally on 2026-12-08; live Supabase OAuth/guest and device update-prompt testing remains pending.
+
+- **Phase 14 — CLIPVERSE-native gameplay clipping and post-publish scoring**
+  - Added gaming/general processing modes, optional game titles, public URL ingestion through yt-dlp/direct-video validation, platform analytics sync, and the 0–100 performance score migration.
+  - Verified locally on 2026-12-08; migration 0005 and live social-provider analytics still require customer-owned Supabase/device testing.
+
+## Phase 14 Changes
+
+- `supabase/migrations/0005_gameplay_and_performance_scoring.sql`: gaming fields and trigger-based score calculation.
+- `services/worker/src/pipeline/ai.ts`, `engines/nativeEngine.ts`, `services/worker/src/services/processor.ts`: gameplay-aware detection and public URL ingestion.
+- `services/worker/src/services/analytics.ts`, `publishers/{youtube,tiktok,meta}.ts`, `services/worker/src/index.ts`: best-effort post-publish analytics snapshots and hourly sync.
+- `apps/web/src/pages/DiscoverPage.tsx`: gaming/general mode selector and optional game title.
+- `apps/web/src/pages/ClipsLibraryPage.tsx`, `apps/web/src/lib/supabase.ts`: performance score display and types.
+- README, architecture, roadmap, changelog and setup docs updated for migration 0005.
 
 ## What Phase 12 Added
 
@@ -78,6 +91,8 @@
 - **Migrations on a real PostgreSQL 18 cluster** (`$TMPDIR/pgdata`, port 5433, stubbed `auth`/`storage`): `0001 → 0002 → 0003` applied with zero errors.
   - Security suite: client-supplied `role` ignored; bootstrap not re-armed after deleting profiles; creator self-promotion blocked; last admin cannot be demoted; admin promote/demote succeeds and is audited.
   - Free-plan suite: per-user quota rejects an over-budget upload ("This account has used 95 of its 250 MB clip storage"); global budget rejects uploads when the budget is lowered; `admin_storage_usage()` returns 0 rows for a non-admin; `housekeeping()` deletes a 40-day-old notification; bucket limit/allowlist applied.
+
+- Phase 14 local checks: `pnpm type-check` passed; `pnpm test` passed (26 tests); web and worker production builds passed; `git diff --check` passed. `pnpm lint` reports no tasks because this repository has no configured lint task.
 - Not executable locally: Gradle APK build (validated in GitHub Actions), live Supabase/Edge Function runtime, visual browser check (no desktop browser attached), and the demo recorder (no local Chromium/FFmpeg — it runs in Actions).
 - **Demo workflow** (`demo-video.yml`) run 4 times end to end: Playwright install, recording, FFmpeg conversion, GIF build, artifact upload and release publish all green. Preview frames were downloaded and inspected — the Setup screen, assistant panel, question bubble, numbered answer and copy button all render correctly at 720×1600, with no letterboxing.
 - **GIF gate verified**: the workflow samples the encoded GIF at 2 s and fails on a decode error or a near-blank frame. Run `47990296134` passed with `gif-frame-2s.png` = 164 KB; the frame was downloaded and inspected — it shows the real Setup screen (lime `Connect & Continue`, URL/key fields) at 320 px wide, so the README preview is not blank.
@@ -86,13 +101,15 @@
 ## Known Errors / Blockers
 1. **No GitHub repo secrets** (`gh secret list` is empty) — `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are not baked into the APK, so the installed app opens the Setup screen. Public signup and the redesign in a live APK only work after those two secrets exist.
 2. **Signed release APK** still needs `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD`.
-3. **No Supabase project exists yet** — migrations 0001–0003 and the Edge Functions are unverified against the live service.
-4. **No SMTP configured** — with email confirmations on, public signup silently fails for new users. Either configure SMTP or turn confirmations off (see `docs/SUPABASE_FREE_PLAN_SETUP.md`).
-5. `pnpm lint` runs zero tasks (no ESLint config).
-6. External clipping providers (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) remain `manual_only` / `unverified`.
+3. **No Supabase project exists yet** — migrations 0001–0005 and the Edge Functions are unverified against the live service.
+4. Apply migration 0005 separately in each customer-owned Supabase project before using gaming mode or performance scores.
+5. Run live publish/analytics tests for each enabled provider; API permissions and provider-side IDs can vary by account type and platform policy.
+6. **No SMTP configured** — with email confirmations on, public signup silently fails for new users. Either configure SMTP or turn confirmations off (see `docs/SUPABASE_FREE_PLAN_SETUP.md`).
+7. `pnpm lint` runs zero tasks (no ESLint config).
+8. External clipping providers (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) remain `manual_only` / `unverified`.
 
 ## Exact Next Steps
-1. Create the free-plan Supabase project; run `0001` through `0004`; deploy `invite-user manage-secrets oauth-connect admin-user-actions`; set `ENCRYPTION_KEY`.
+1. Create the free-plan Supabase project; run `0001` through `0005`; deploy `invite-user manage-secrets oauth-connect admin-user-actions`; set `ENCRYPTION_KEY`.
 2. Add `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (and optionally `SUPABASE_DB_URL` for backups) to GitHub secrets, then dispatch `android-debug.yml` and install the APK from `debug-latest`.
 3. Sign up the first account (becomes admin), sign up a second, confirm the shield action promotes it and the stats are visible on the second device.
 4. Configure SMTP (or disable email confirmations) before advertising the app publicly.

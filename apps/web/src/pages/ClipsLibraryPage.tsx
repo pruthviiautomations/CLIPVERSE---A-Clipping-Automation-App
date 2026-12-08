@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Film, Send, Download, Star, Clock, X, AlertCircle } from 'lucide-react';
+import { Film, Send, Download, Star, Clock, X, AlertCircle, BarChart2 } from 'lucide-react';
 import { PageHeader, Badge, EmptyState, LoadingSpinner } from '../components/ui';
 import { supabase, Database } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -139,6 +139,11 @@ export function ClipsLibraryPage() {
                     <span className="text-text-secondary">{clip.aspect_ratio}</span>
                     <span className="text-text-secondary">{clip.resolution}</span>
                     <span className="flex items-center gap-1 text-status-warning"><Star size={11} />{clip.hook_score.toFixed(1)}</span>
+                    {clip.status === 'published' && (
+                      <span className="flex items-center gap-1 text-brand-accent" title="Post-publish performance score">
+                        <BarChart2 size={11} />{Number(clip.performance_score || 0).toFixed(1)} performance
+                      </span>
+                    )}
                     {clip.has_captions && <Badge variant="info">Captions</Badge>}
                   </div>
                   <div className="flex items-center gap-2 mt-3">

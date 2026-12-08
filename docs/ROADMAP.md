@@ -30,6 +30,7 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 | Phase 11 | Public Launch: self-signup, admin revocation, per-user usage, in-app setup assistant | Implemented (Awaiting Supabase secrets to enable in a live APK) |
 | Phase 12 | Lime-on-black redesign + Supabase Free-plan guardrails + admin promotion | Implemented — 0003, retention worker, keep-alive/backup workflows, admin role grant |
 | Phase 13 | Google/GitHub/guest accounts, per-account credentials, in-app update checker | Implemented — 0004, OAuth deep link, account panel, `debug-latest` release check |
+| Phase 14 | Independent CLIPVERSE gameplay engine and post-publish scoring | Implemented in code — 0005, gaming mode, public URL ingestion, analytics sync; live migration/provider verification pending |
 
 ---
 
@@ -76,6 +77,15 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] Android workflow: `versionCode` from run number, release body with commit SHA, deep-link intent filter
 - [x] Unit tests for release parsing/comparison and error mapping (`pnpm --filter @clipverse/web test`)
 - [ ] Live OAuth/guest and update-prompt test on a device against a real Supabase project
+
+### 3e. Gameplay Engine & Scoring (Phase 14)
+- [x] Gaming/general job mode with optional game title and gameplay-focused highlight guidance
+- [x] Public URL ingestion through `yt-dlp` with direct-video content-type validation and no DRM/auth bypass
+- [x] Post-publish analytics baseline and periodic YouTube/TikTok/Meta metric adapters
+- [x] `0005_gameplay_and_performance_scoring.sql`: bounded 0–100 performance score recalculated by analytics triggers
+- [x] Clips Library displays post-publish performance score
+- [ ] Apply migration 0005 to every customer-owned Supabase project
+- [ ] Live test with gameplay videos and real social analytics from target platforms
 
 ### 3c. Supabase Free-plan Compliance (Phase 12)
 - [x] `0003_free_plan_guardrails.sql`: 50 MB/file bucket cap + MIME allowlist, per-user and global storage quotas, `admin_storage_usage()`, retention columns, `housekeeping()`

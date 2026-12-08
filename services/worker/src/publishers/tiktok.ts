@@ -1,7 +1,26 @@
-import type { PublisherAdapter, PublishRequest, PublishResult } from './types.js';
+import type { AnalyticsRequest, AnalyticsResult, PublisherAdapter, PublishRequest, PublishResult } from './types.js';
 
 export class TikTokPublisher implements PublisherAdapter {
   readonly platform = 'tiktok' as const;
+
+  async fetchAnalytics(req: AnalyticsRequest): Promise<AnalyticsResult> {
+    const response = await fetch('https://open.tiktokapis.com/v2/video/query/?fields=id,view_count,like_count,comment_count,share_count', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${req.accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filters: { video_ids: [req.platformPostId] } }),
+    });
+    if (!response.ok) throw new Error(`TikTok analytics failed (HTTP ${response.status}).`);
+    const body = (await response.json()) as { data?: { videos?: Array<Record<string, number>> } };
+    const video = body.data?.videos?.[0];
+    return {
+      supported: true,
+      views: Number(video?.view_count || 0),
+      likes: Number(video?.like_count || 0),
+      comments: Number(video?.comment_count || 0),
+      shares: Number(video?.share_count || 0),
+      watchTimeSeconds: 0,
+    };
+  }
 
   async publish(req: PublishRequest): Promise<PublishResult> {
     if (!req.accessToken) {

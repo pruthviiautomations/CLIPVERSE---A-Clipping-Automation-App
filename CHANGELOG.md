@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Gameplay clipping and post-publish scoring**:
+  - Discover now offers Gaming Highlights and General Clips modes, with an optional game title.
+  - Public video URLs are routed through `yt-dlp` where supported; direct URLs are accepted only when they return a video MIME type. DRM and private-content bypassing is not attempted.
+  - Gaming highlight detection emphasizes clutch plays, wins, eliminations, reactions, fails and decisive moments.
+  - Migration `0005_gameplay_and_performance_scoring.sql` adds job content mode, game title, analytics-triggered 0–100 performance scores and score timestamps.
+  - The worker records a publish baseline and periodically syncs available YouTube, TikTok and Meta metrics; the Clips Library displays the resulting score.
 - **Three sign-in options**:
   - Login and Create Account now offer **Google**, **GitHub** and **guest** (Supabase anonymous) buttons alongside email & password.
   - Android OAuth opens the system browser (`@capacitor/browser`) and returns through the `clipverse://auth-callback` deep link, because Google blocks OAuth in embedded WebViews. The web build uses a PKCE redirect.

@@ -84,6 +84,12 @@ flowchart TD
 - **Check**: `fetchLatestRelease()` reads the public GitHub API (no token, no secrets), compares commit prefixes first and asset timestamps as a fallback, and reports `available` / `current` / `error`. Checks run shortly after launch, every 6 hours, on foreground, and on demand from Settings.
 - **Surfacing**: a dismissible `UpdateBanner` sits at the top of the shell and a Settings → **App updates** card shows the installed version/commit, the auto-check toggle, last-check time and the APK download link.
 
+### 2.7 CLIPVERSE Native Gameplay & Performance Scoring
+- **Content modes**: processing jobs support `general` and `gaming`; gaming prompts prioritize decisive gameplay moments and accept public platform URLs through `yt-dlp` or validated direct video URLs. DRM/private content is not bypassed.
+- **Rendering**: the existing worker contract remains the source of truth for transcription, highlight detection, FFmpeg rendering, captions, thumbnails, hashing and storage.
+- **Performance score**: migration `0005_gameplay_and_performance_scoring.sql` recalculates a bounded 0–100 score from views (40%), engagement quality (35%) and watch-time retention (25%) whenever analytics snapshots change.
+- **Analytics sync**: after publishing, the worker records a baseline snapshot and periodically fetches available metrics from connected platform APIs. Provider failures do not interrupt publishing.
+
 ---
 
 ## 3. Data Pipeline & Flow

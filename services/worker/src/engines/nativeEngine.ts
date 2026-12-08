@@ -47,7 +47,8 @@ export class NativeClippingEngine implements ClippingEngineAdapter {
       words,
       input.openaiApiKey,
       input.minDurationSec,
-      input.maxDurationSec
+      input.maxDurationSec,
+      { contentMode: input.contentMode, gameTitle: input.gameTitle }
     );
 
     const artifacts: GeneratedClipArtifact[] = [];

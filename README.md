@@ -29,7 +29,7 @@ The app uses **Supabase Auth** as its account backend. Until a project is
 connected, the app opens on **Setup**; after that you get the normal
 **Sign in / Create account** screen.
 
-1. **Create a free project** at [supabase.com](https://supabase.com/dashboard), then run `0001` → `0002` → `0003` → `0004` from `supabase/migrations/` in the SQL Editor ([full guide](docs/SUPABASE_FREE_PLAN_SETUP.md)).
+1. **Create a free project** at [supabase.com](https://supabase.com/dashboard), then run `0001` → `0002` → `0003` → `0004` → `0005` from `supabase/migrations/` in the SQL Editor ([full guide](docs/SUPABASE_FREE_PLAN_SETUP.md)).
 2. **Copy two values** — Supabase → **Project Settings → API**:
    - **Project URL** — `https://<ref>.supabase.co`
    - **anon / publishable key** — the long public key. *Never* the `service_role` / secret key.
@@ -45,11 +45,13 @@ connected, the app opens on **Setup**; after that you get the normal
 ## ⚡ Key Features
 
 - **🤖 AI Video Clipping**: Automatically detects high-retention segments, emotional peaks, and viral hooks from long-form audio/video transcripts.
+- **🎮 Gaming Clipping**: Gaming mode accepts public video URLs from supported platforms or direct video files, prioritizing clutch plays, wins, eliminations, fails, reactions and decisive moments.
 - **📐 Smart Reframe & Editing**: Dynamically reframes landscape video to 9:16 vertical format with active speaker detection and facial tracking.
 - **💬 Dynamic Captions**: Generates animated, karaoke-style subtitles with high-contrast styling optimized for social retention.
 - **🚀 Multi-Platform Publishing**: Automatically publishes directly to YouTube Shorts, Instagram Reels, TikTok, and Facebook Reels.
 - **⏰ 24/7 Automation**: Set up continuous clipping, editing, and publishing schedules with minimal manual intervention.
 - **📊 Performance Analytics**: Aggregates view counts, watch time, and engagement metrics across channels to highlight top-performing clips.
+- **🏆 Post-Publish Scoring**: Published clips receive a 0–100 performance score from views, likes, comments, shares and watch-time metrics as platform snapshots sync.
 - **👥 Multi-Channel Management**: Manage multiple creator brands, client channels, and social accounts in one workspace.
 - **🎛️ Unified Studio Dashboard**: Review, fine-tune, edit captions, and monitor background processing jobs in real time.
 - **🔐 Three ways in**: Google, GitHub, or a guest session, alongside email & password. The Setup Assistant and Cloud Setup Assistant cover the provider configuration; every account stores its own workspace credentials and can switch account or sign out from **Settings → Account**.
@@ -150,7 +152,7 @@ CLIPVERSE/
    ```
 
 4. **Set up Supabase** (free plan, phone-friendly):
-   Follow [docs/SUPABASE_FREE_PLAN_SETUP.md](docs/SUPABASE_FREE_PLAN_SETUP.md) — create the project, run migrations `0001` → `0004`, enable the sign-in providers, deploy the Edge Functions, then paste `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` into `.env` (or GitHub secrets for the APK). [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md) covers the same steps from a phone.
+   Follow [docs/SUPABASE_FREE_PLAN_SETUP.md](docs/SUPABASE_FREE_PLAN_SETUP.md) — create the project, run migrations `0001` → `0005`, enable the sign-in providers, deploy the Edge Functions, then paste `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` into `.env` (or GitHub secrets for the APK). [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md) covers the same steps from a phone.
 
    > 📺 **Watch instead:** [setup assistant walkthrough (23 s)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/clipverse-setup-assistant.mp4) — finding the Supabase URL and anon key from inside the app, recorded from the real build. Poster frame: [14 s](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/frame-14s.png).
 

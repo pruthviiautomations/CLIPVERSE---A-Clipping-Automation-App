@@ -1,9 +1,28 @@
-import type { PublisherAdapter, PublishRequest, PublishResult } from './types.js';
+import type { AnalyticsRequest, AnalyticsResult, PublisherAdapter, PublishRequest, PublishResult } from './types.js';
 
 const GRAPH_BASE = 'https://graph.facebook.com/v21.0';
 
+async function fetchMetaAnalytics(req: AnalyticsRequest, metrics: string): Promise<AnalyticsResult> {
+  const response = await fetch(`${GRAPH_BASE}/${encodeURIComponent(req.platformPostId)}/insights?metric=${metrics}&access_token=${encodeURIComponent(req.accessToken)}`);
+  if (!response.ok) throw new Error(`Meta analytics failed (HTTP ${response.status}).`);
+  const body = (await response.json()) as { data?: Array<{ name?: string; values?: Array<{ value?: number }> }> };
+  const values = new Map((body.data || []).map(item => [item.name || '', Number(item.values?.[0]?.value || 0)]));
+  return {
+    supported: true,
+    views: values.get('plays') ?? values.get('views') ?? values.get('reach') ?? 0,
+    likes: values.get('likes') ?? 0,
+    comments: values.get('comments') ?? 0,
+    shares: values.get('shares') ?? 0,
+    watchTimeSeconds: 0,
+  };
+}
+
 export class InstagramReelsPublisher implements PublisherAdapter {
   readonly platform = 'instagram_reels' as const;
+
+  fetchAnalytics(req: AnalyticsRequest): Promise<AnalyticsResult> {
+    return fetchMetaAnalytics(req, 'plays,likes,comments,shares,reach');
+  }
 
   async publish(req: PublishRequest): Promise<PublishResult> {
     if (!req.accessToken || !req.accountId) {
@@ -77,6 +96,10 @@ export class InstagramReelsPublisher implements PublisherAdapter {
 
 export class FacebookReelsPublisher implements PublisherAdapter {
   readonly platform = 'facebook_reels' as const;
+
+  fetchAnalytics(req: AnalyticsRequest): Promise<AnalyticsResult> {
+    return fetchMetaAnalytics(req, 'views,likes,comments,shares');
+  }
 
   async publish(req: PublishRequest): Promise<PublishResult> {
     if (!req.accessToken || !req.accountId) {

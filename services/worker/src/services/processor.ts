@@ -14,6 +14,26 @@ const execFileAsync = promisify(execFile);
 const MAX_JOB_RETRIES = 3;
 const STALE_LOCK_MINUTES = 15;
 
+async function recordPublishAnalyticsSnapshot(
+  supabase: SupabaseClient,
+  clipId: string,
+  ownerId: string,
+  platform: string
+): Promise<void> {
+  // Baseline snapshot; later platform metrics recalculate the score via the
+  // database trigger introduced in migration 0005.
+  await supabase.from('clip_analytics').insert({
+    clip_id: clipId,
+    owner_id: ownerId,
+    platform,
+    views: 0,
+    likes: 0,
+    comments: 0,
+    shares: 0,
+    watch_time_seconds: 0,
+  });
+}
+
 export async function recoverStaleLockedJobs(supabase: SupabaseClient): Promise<void> {
   const cutoff = new Date(Date.now() - STALE_LOCK_MINUTES * 60 * 1000).toISOString();
   await supabase
@@ -24,20 +44,31 @@ export async function recoverStaleLockedJobs(supabase: SupabaseClient): Promise<
 }
 
 async function downloadVideoToWorkdir(sourceUrl: string, outPath: string): Promise<void> {
-  if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be|twitch\.tv)\//i.test(sourceUrl)) {
-    // Use yt-dlp only for authorized source URLs without bypassing DRM/auth gates
-    await execFileAsync('yt-dlp', [
-      '-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',
-      '--merge-output-format', 'mp4',
-      '-o', outPath,
-      sourceUrl,
-    ]);
-    return;
+  if (/^https?:\/\//i.test(sourceUrl)) {
+    // yt-dlp supports public video URLs from many platforms. It must not be
+    // used to bypass DRM, authentication, or platform access controls.
+    try {
+      await execFileAsync('yt-dlp', [
+        '--no-playlist',
+        '-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best',
+        '--merge-output-format', 'mp4',
+        '-o', outPath,
+        sourceUrl,
+      ]);
+      return;
+    } catch {
+      // A direct file URL may not be recognized by yt-dlp; validate it before
+      // accepting the fallback instead of saving an HTML page as a video.
+    }
   }
 
   const res = await fetch(sourceUrl);
   if (!res.ok) {
     throw new Error(`Failed to fetch source video (HTTP ${res.status})`);
+  }
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.startsWith('video/')) {
+    throw new Error('Source URL did not return a video. Use a public video URL or direct upload.');
   }
   const buf = Buffer.from(await res.arrayBuffer());
   const { writeFile } = await import('node:fs/promises');
@@ -103,6 +134,8 @@ export async function processNextPendingJob(
       maxDurationSec: 75,
       applyCaptions: true,
       openaiApiKey,
+      contentMode: (job.content_mode as 'general' | 'gaming') || 'general',
+      gameTitle: (job.game_title as string | null) || undefined,
     });
 
     await supabase.from('processing_jobs').update({ progress: 80 }).eq('id', job.id);
@@ -361,6 +394,7 @@ export async function processNextPublishingJob(
       .eq('id', pub.id);
 
     await supabase.from('clips').update({ status: 'published' }).eq('id', clip.id);
+    await recordPublishAnalyticsSnapshot(supabase, clip.id, pub.owner_id as string, pub.platform as string);
 
     await dispatchNotification(supabase, {
       userId: pub.owner_id as string,

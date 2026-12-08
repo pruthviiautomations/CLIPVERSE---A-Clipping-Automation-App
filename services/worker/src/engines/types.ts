@@ -1,4 +1,4 @@
-import type { HighlightCandidate } from '@clipverse/shared';
+import type { ClipContentMode, HighlightCandidate } from '@clipverse/shared';
 
 export type EngineApiStatus = 'available' | 'manual_only' | 'unverified';
 
@@ -12,6 +12,8 @@ export interface EngineExecutionInput {
   watermarkText?: string;
   applyCaptions: boolean;
   openaiApiKey?: string;
+  contentMode?: ClipContentMode;
+  gameTitle?: string;
 }
 
 export interface GeneratedClipArtifact {

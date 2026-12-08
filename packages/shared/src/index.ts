@@ -29,6 +29,8 @@ export enum SocialPlatform {
   FACEBOOK_REELS = 'FACEBOOK_REELS',
 }
 
+export type ClipContentMode = 'general' | 'gaming';
+
 export enum PublishStatus {
   DRAFT = 'DRAFT',
   SCHEDULED = 'SCHEDULED',

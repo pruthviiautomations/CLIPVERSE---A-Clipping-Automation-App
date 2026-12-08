@@ -9,6 +9,7 @@ import {
   recoverStaleLockedJobs,
 } from './services/processor.js';
 import { runRetentionSweep, runDbHousekeeping } from './services/retention.js';
+import { syncPublishedAnalytics } from './services/analytics.js';
 
 const PORT = Number(process.env.PORT || 3002);
 const WORKER_ID = process.env.WORKER_ID || `worker-${hostname()}-${process.pid}`;
@@ -91,6 +92,7 @@ async function main() {
   // paid extras (pg_cron, backups, log drains) with plain worker housekeeping.
   await runRetentionSweep(supabase).catch(() => {});
   await runDbHousekeeping(supabase).catch(() => {});
+  await syncPublishedAnalytics(supabase, ENCRYPTION_KEY).catch(() => {});
 
   const retentionTimer = setInterval(() => {
     if (!isShuttingDown) {
@@ -106,12 +108,21 @@ async function main() {
     }
   }, 60 * 60_000);
 
+  const analyticsTimer = setInterval(() => {
+    if (!isShuttingDown) {
+      syncPublishedAnalytics(supabase, ENCRYPTION_KEY).catch(err =>
+        console.error('[CLIPVERSE Worker] analytics sync error:', err)
+      );
+    }
+  }, 60 * 60_000);
+
   const shutdown = async () => {
     isShuttingDown = true;
     clearInterval(heartbeatTimer);
     clearInterval(discoveryTimer);
     clearInterval(retentionTimer);
     clearInterval(housekeepingTimer);
+    clearInterval(analyticsTimer);
     await sendHeartbeat().catch(() => {});
     server.close();
     process.exit(0);

@@ -23,7 +23,23 @@ export interface PublishResult {
   requiresReauth?: boolean;
 }
 
+export interface AnalyticsRequest {
+  platformPostId: string;
+  accountId: string;
+  accessToken: string;
+}
+
+export interface AnalyticsResult {
+  supported: boolean;
+  views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  watchTimeSeconds: number;
+}
+
 export interface PublisherAdapter {
   readonly platform: SupportedPublishPlatform;
   publish(req: PublishRequest): Promise<PublishResult>;
+  fetchAnalytics?(req: AnalyticsRequest): Promise<AnalyticsResult>;
 }

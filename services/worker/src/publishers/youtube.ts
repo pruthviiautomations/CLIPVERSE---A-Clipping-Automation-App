@@ -1,8 +1,29 @@
 import { readFile } from 'node:fs/promises';
-import type { PublisherAdapter, PublishRequest, PublishResult } from './types.js';
+import type { AnalyticsRequest, AnalyticsResult, PublisherAdapter, PublishRequest, PublishResult } from './types.js';
 
 export class YouTubeShortsPublisher implements PublisherAdapter {
   readonly platform = 'youtube_shorts' as const;
+
+  async fetchAnalytics(req: AnalyticsRequest): Promise<AnalyticsResult> {
+    const response = await fetch(
+      `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${encodeURIComponent(req.platformPostId)}`,
+      { headers: { Authorization: `Bearer ${req.accessToken}` } }
+    );
+    if (!response.ok) throw new Error(`YouTube analytics failed (HTTP ${response.status}).`);
+    const body = (await response.json()) as {
+      items?: Array<{ statistics?: { viewCount?: string; likeCount?: string; commentCount?: string } }>;
+    };
+    const stats = body.items?.[0]?.statistics;
+    if (!stats) return { supported: true, views: 0, likes: 0, comments: 0, shares: 0, watchTimeSeconds: 0 };
+    return {
+      supported: true,
+      views: Number(stats.viewCount || 0),
+      likes: Number(stats.likeCount || 0),
+      comments: Number(stats.commentCount || 0),
+      shares: 0,
+      watchTimeSeconds: 0,
+    };
+  }
 
   async publish(req: PublishRequest): Promise<PublishResult> {
     if (!req.accessToken) {
