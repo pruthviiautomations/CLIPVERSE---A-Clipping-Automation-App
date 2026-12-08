@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { User, CheckCircle, Link2, ChevronRight } from 'lucide-react';
+import { CheckCircle, Link2, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { PageHeader, Section, Badge } from '../components/ui';
+import { PageHeader, Section, Toggle } from '../components/ui';
+import { AccountPanel } from '../components/AccountPanel';
+import { AppUpdatesPanel } from '../components/AppUpdatesPanel';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 
@@ -28,7 +30,7 @@ const DEFAULT_SETTINGS: UserSettingsState = {
 };
 
 export function SettingsPage() {
-  const { profile, user } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<UserSettingsState>(DEFAULT_SETTINGS);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -68,20 +70,24 @@ export function SettingsPage() {
     setTimeout(() => setSavedNotice(false), 1800);
   }
 
-  function ToggleRow({ label, description, value, onChange }: { label: string; description?: string; value: boolean; onChange: (v: boolean) => void }) {
+  function ToggleRow({
+    label,
+    description,
+    value,
+    onChange,
+  }: {
+    label: string;
+    description?: string;
+    value: boolean;
+    onChange: (v: boolean) => void;
+  }) {
     return (
       <div className="flex items-center justify-between py-3 border-b border-border-default last:border-0">
-        <div>
+        <div className="min-w-0">
           <p className="text-text-primary text-sm font-medium">{label}</p>
           {description && <p className="text-text-muted text-xs mt-0.5">{description}</p>}
         </div>
-        <button
-          type="button"
-          onClick={() => onChange(!value)}
-          className={`w-11 h-6 rounded-full transition-colors shrink-0 ml-4 ${value ? 'bg-brand-accent' : 'bg-bg-hover'}`}
-        >
-          <div className={`w-5 h-5 rounded-full bg-white shadow transition-transform mx-0.5 ${value ? 'translate-x-5' : 'translate-x-0'}`} />
-        </button>
+        <Toggle checked={value} onChange={onChange} label={label} />
       </div>
     );
   }
@@ -90,7 +96,7 @@ export function SettingsPage() {
     <div className="p-4 md:p-6 max-w-5xl mx-auto">
       <PageHeader
         title="Settings"
-        subtitle="Configure your CLIPVERSE experience"
+        subtitle="Account, notifications and app updates"
         action={savedNotice ? (
           <span className="flex items-center gap-1.5 text-xs text-status-success font-medium">
             <CheckCircle size={14} /> Saved
@@ -98,25 +104,7 @@ export function SettingsPage() {
         ) : undefined}
       />
 
-      {/* Profile */}
-      <Section title="Profile">
-        <div className="card p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-brand-accent/10 flex items-center justify-center">
-              <User size={22} className="text-brand-accent-soft" />
-            </div>
-            <div>
-              <p className="text-text-primary font-semibold">{profile?.display_name || 'User'}</p>
-              <p className="text-text-muted text-sm">{profile?.email}</p>
-              <div className="mt-1">
-                <Badge variant={profile?.role === 'admin' ? 'info' : 'default'}>
-                  {profile?.role === 'admin' ? 'Admin' : 'Creator'}
-                </Badge>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Section>
+      <AccountPanel />
 
       {/* Quick Link to Connections */}
       <Section title="API & Backend">
@@ -163,25 +151,14 @@ export function SettingsPage() {
               <span className="text-brand-accent-soft font-bold">{settings.quality_threshold.toFixed(1)}</span>
             </div>
             <input type="range" min={5.0} max={10.0} step={0.5} value={settings.quality_threshold}
+              aria-label="Quality threshold"
               onChange={e => updateSetting('quality_threshold', parseFloat(e.target.value))}
               className="w-full accent-brand-accent" />
           </div>
         </div>
       </Section>
 
-      {/* App Info */}
-      <Section title="App Info">
-        <div className="card p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-text-secondary text-sm">Version</span>
-            <span className="text-text-primary text-sm font-mono">0.1.0</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-text-secondary text-sm">Platform</span>
-            <span className="text-text-primary text-sm">Android (Capacitor)</span>
-          </div>
-        </div>
-      </Section>
+      <AppUpdatesPanel />
     </div>
   );
 }

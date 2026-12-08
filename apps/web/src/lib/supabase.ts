@@ -35,7 +35,10 @@ export const supabase = createClient(
     auth: {
       autoRefreshToken: true,
       persistSession: true,
-      detectSessionInUrl: false,
+      // OAuth returns with a one-time code (PKCE); supabase-js exchanges it on
+      // load for the web build and via the deep link on Android.
+      detectSessionInUrl: true,
+      flowType: 'pkce',
     },
     realtime: {
       params: {
@@ -149,6 +152,14 @@ export type Database = {
           is_active: boolean;
           permissions_granted: string[] | null;
           created_at: string;
+        };
+      };
+      user_connections: {
+        Row: {
+          user_id: string;
+          project_url: string;
+          anon_key: string;
+          updated_at: string;
         };
       };
       notifications: {

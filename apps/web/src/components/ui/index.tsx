@@ -129,6 +129,37 @@ export function LoadingSpinner({ size = 'md', className }: LoadingSpinnerProps) 
   );
 }
 
+interface ToggleProps {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}
+
+export function Toggle({ checked, onChange, label, disabled = false }: ToggleProps) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cn(
+        'w-11 h-6 rounded-full transition-colors shrink-0 ml-4 disabled:opacity-50',
+        checked ? 'bg-brand-accent' : 'bg-bg-hover'
+      )}
+    >
+      <span
+        className={cn(
+          'block w-5 h-5 rounded-full bg-white shadow transition-transform mx-0.5',
+          checked ? 'translate-x-5' : 'translate-x-0'
+        )}
+      />
+    </button>
+  );
+}
+
 interface SectionProps {
   title?: string;
   subtitle?: string;
