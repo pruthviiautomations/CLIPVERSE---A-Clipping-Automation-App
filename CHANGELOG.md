@@ -71,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `prefers-reduced-motion` support, a **Skip to content** link, labelled `<nav>` landmarks, `Escape`/`aria-modal` on the assistant dialog, and `user-scalable=no` removed so browser zoom works.
 
 ### Changed
+- Documentation accuracy: the README tech-stack table now matches the implementation (React 18 + Vite + Capacitor, Supabase, Postgres job locking, FFmpeg/Whisper/GPT-4o), and the "Open to everyone" feature no longer claims email confirmation is required.
+- `docs/ARCHITECTURE.md` and `docs/DEVELOPMENT.md` no longer describe Redis/BullMQ, Next.js or S3 as the active stack; jobs are claimed from Postgres with `FOR UPDATE SKIP LOCKED`.
+- `.env.example` reduced to the variables the code actually reads (`VITE_SUPABASE_*`, worker `SUPABASE_*`, `ENCRYPTION_KEY`, `OPENAI_API_KEY`, `SUPABASE_DB_URL`); OAuth client secrets live in the encrypted vault, not `.env`.
 - Role vocabulary unified on `admin` everywhere (database check constraint, helper `public.is_admin()`, Edge Functions, RLS policies and UI). Nothing above a normal admin is described in this public repository.
 - `UserManagementPage` copy no longer frames platform ownership as a single privileged account; it explains that admins can be promoted from any phone.
 - Chatbot knowledge base extended and re-worded: free-plan limits, storage-full, email confirmation, and "how do I add another admin?".

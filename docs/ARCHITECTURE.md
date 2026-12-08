@@ -54,22 +54,22 @@ flowchart TD
   - Account and social media channel integration manager (OAuth 2.0).
 
 ### 2.2 API Service (`apps/api`)
-- **Framework**: Node.js / TypeScript (Express / Fastify or Next.js Route Handlers)
+- **Framework**: Node.js / TypeScript.
 - **Role**:
-  - Authenticates requests and enforces role-based access control.
-  - Manages projects, video assets, processing jobs, social accounts, and webhook notifications.
-  - Interfaces with database and dispatches jobs to the asynchronous processing queue.
+  - Hosts the operational HTTP surface; the data API itself is Supabase (PostgREST + Row Level Security), so authorisation is enforced in the database, not in a separate server.
+  - Reports service status and shared enums from `@clipverse/shared`.
+  - Privileged mutations run as Supabase Edge Functions with the service-role key (`invite-user`, `manage-secrets`, `oauth-connect`, `admin-user-actions`).
 
 ### 2.3 Video Processing & AI Worker (`services/worker`)
 - **Technologies**: Node.js / Python, FFmpeg, Whisper, LLM orchestration, Computer Vision.
 - **Role**:
-  - Consumes jobs from an asynchronous queue (e.g., BullMQ with Redis).
+  - Claims jobs directly from Postgres with an atomic `FOR UPDATE SKIP LOCKED` lock plus a worker-id/stale-lock heartbeat, so the Free plan needs no Redis or paid queue.
   - Handles CPU/GPU heavy operations: audio extraction, transcription, video slicing, face detection, vertical reframing, caption burning, and thumbnail generation.
 
 ### 2.4 Data & Storage Layer
 - **Relational Database**: PostgreSQL / Supabase for structured relational entities (Users, Channels, VideoUploads, Clips, Jobs, Analytics).
 - **Blob Storage**: S3-compatible cloud storage (Cloudflare R2, AWS S3, or Supabase Storage) for source videos, audio extracts, rendered clips, and thumbnails.
-- **Job Queue / Cache**: Redis with BullMQ for reliable, retry-enabled background task processing.
+- **Job Queue**: the `processing_jobs` table itself, claimed with `FOR UPDATE SKIP LOCKED` and retried by the worker with stale-lock recovery — no Redis/BullMQ dependency.
 
 ---
 

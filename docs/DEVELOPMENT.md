@@ -29,7 +29,7 @@ Copy the example environment configuration:
 ```bash
 cp .env.example .env
 ```
-Fill in the necessary configuration values (database connection string, AI API keys, storage bucket credentials).
+Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (Supabase → **Project Settings → API**). The worker additionally needs `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `ENCRYPTION_KEY`; `OPENAI_API_KEY` is only required to run the native clipping engine. Social OAuth credentials are entered in the app and stored encrypted — not in `.env`.
 
 ### Step 3: Install Dependencies
 ```bash
@@ -48,10 +48,13 @@ CLIPVERSE/
 ├── docs/                     # Architectural, developmental, and roadmap docs
 │   ├── ARCHITECTURE.md       # High-level architecture and system design
 │   ├── DEVELOPMENT.md        # This development guide
-│   └── ROADMAP.md            # Milestones, feature roadmap, and progress
+│   ├── PHONE_SETUP.md        # Phone-only Supabase + APK walkthrough
+│   ├── ROADMAP.md            # Milestones, feature roadmap, and progress
+│   ├── SESSION_HANDOVER.md   # Current state and next steps
+│   └── SUPABASE_FREE_PLAN_SETUP.md  # Free-plan quotas, migrations, operations
 ├── apps/
-│   ├── web/                  # Next.js web dashboard frontend
-│   └── api/                  # Main API backend service
+│   ├── web/                  # React + Vite dashboard, Capacitor Android shell
+│   └── api/                  # API service (Supabase handles data/auth)
 ├── services/
 │   └── worker/               # Background video processing & clipping service
 ├── packages/
@@ -61,9 +64,11 @@ CLIPVERSE/
 ├── .env.example              # Template for environment variables
 ├── .gitignore                # Git ignore patterns
 ├── AGENTS.md                 # Engineering rules & AI agent collaboration guidelines
+├── ACCESSIBILITY.md          # Contrast data, implemented features, known gaps
 ├── CHANGELOG.md              # Project change log
 ├── CODE_OF_CONDUCT.md        # Community guidelines
-├── CONTRIBUTING.md            # Contribution workflow and guidelines
+├── CONTRIBUTING.md           # Contribution workflow and guidelines
+├── LICENSE                   # MIT license
 ├── README.md                 # Project introduction and quick-start
 └── SECURITY.md               # Security policy and disclosure process
 ```
@@ -82,6 +87,10 @@ Once application packages are initialized:
 | `pnpm type-check` | Run TypeScript compiler type-check (`tsc --noEmit`) |
 | `pnpm test` | Run unit and integration tests |
 | `pnpm test:watch` | Run tests in interactive watch mode |
+| `pnpm --filter @clipverse/web dev` | Web app only, on http://localhost:5173 |
+| `pnpm --filter @clipverse/worker dev` | Worker only (needs worker env vars) |
+
+> `pnpm lint` currently runs no ESLint tasks because the repo has no ESLint config yet; `type-check` and `test` are the enforced gates.
 
 ---
 

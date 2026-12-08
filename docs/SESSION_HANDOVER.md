@@ -6,9 +6,10 @@
 ---
 
 ## Last Updated
-- **Date**: 2026-12-07
-- **Active Branch**: `develop`
-- **Default Branch**: `main` — now carries the same verified tree as `develop` (merge `4af1710`), so GitHub shows the real roadmap, code and APK pipeline instead of the original docs-only commit.
+- **Date**: 2026-12-08
+- **Active Branch**: `develop` (clean, in sync with `origin`)
+- **Default Branch**: `main` at `4132d60` — same verified tree as `develop`; CI and the Android debug build are green on that commit.
+- **Releases**: `debug-latest` → `clipverse-debug.apk` (5,176,750 B, built from `4132d60`); `demo-latest` → `clipverse-setup-assistant.mp4` (1,583,152 B), `setup-assistant-demo.gif` (2,283,481 B), `frame-14s.png`.
 
 ## Last Completed Milestone
 - **Phase 12 — Lime design system, Supabase Free-plan guardrails, admin promotion**
@@ -74,7 +75,8 @@
   - Security suite: client-supplied `role` ignored; bootstrap not re-armed after deleting profiles; creator self-promotion blocked; last admin cannot be demoted; admin promote/demote succeeds and is audited.
   - Free-plan suite: per-user quota rejects an over-budget upload ("This account has used 95 of its 250 MB clip storage"); global budget rejects uploads when the budget is lowered; `admin_storage_usage()` returns 0 rows for a non-admin; `housekeeping()` deletes a 40-day-old notification; bucket limit/allowlist applied.
 - Not executable locally: Gradle APK build (validated in GitHub Actions), live Supabase/Edge Function runtime, visual browser check (no desktop browser attached), and the demo recorder (no local Chromium/FFmpeg — it runs in Actions).
-- **Demo workflow** (`demo-video.yml`) run 3 times end to end: Playwright install, recording, FFmpeg conversion, artifact upload and release publish all green. Preview frames were downloaded and inspected — the Setup screen, assistant panel, question bubble, numbered answer and copy button all render correctly at 720×1600, with no letterboxing.
+- **Demo workflow** (`demo-video.yml`) run 4 times end to end: Playwright install, recording, FFmpeg conversion, GIF build, artifact upload and release publish all green. Preview frames were downloaded and inspected — the Setup screen, assistant panel, question bubble, numbered answer and copy button all render correctly at 720×1600, with no letterboxing.
+- **GIF gate verified**: the workflow samples the encoded GIF at 2 s and fails on a decode error or a near-blank frame. Run `47990296134` passed with `gif-frame-2s.png` = 164 KB; the frame was downloaded and inspected — it shows the real Setup screen (lime `Connect & Continue`, URL/key fields) at 320 px wide, so the README preview is not blank.
 - **Accessibility pass**: every text token recomputed against the three surfaces (results in `ACCESSIBILITY.md`); `text.muted` now ≥ 4.68:1 and placeholders ≥ 4.68:1. `pnpm --filter @clipverse/web build` passes after the skip link, reduced-motion CSS, dialog `Escape`/`aria-modal`, `<nav>` labels and `user-scalable` change.
 
 ## Known Errors / Blockers
