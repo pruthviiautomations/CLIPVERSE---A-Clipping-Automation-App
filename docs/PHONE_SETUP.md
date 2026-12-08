@@ -11,12 +11,13 @@ This guide is designed so you can set up, deploy, and operate **CLIPVERSE** comp
 1. Open [supabase.com](https://supabase.com) in your mobile browser and create a new project named `clipverse`.
 2. Open **SQL Editor → New Query**, paste the contents of `supabase/migrations/0001_initial_schema.sql`, and run it.
 3. New query: paste `supabase/migrations/0002_public_access_and_admin_controls.sql` and run it. **Required** — it adds public-signup safety, account revocation and the usage reports.
-4. New query: paste `supabase/migrations/0003_free_plan_guardrails.sql` and run it. **Required on the Free plan** — it adds storage quotas, media retention and the storage report. It must run last.
-5. Create your first account. In a fresh project the **first user automatically becomes Admin, exactly once** (all later users are Creators).
-6. **Watch stats from a second phone**: sign in on the first phone → **Users & Usage** → tap the shield icon on any user → **Make admin**. That account can then sign in on another phone and see the same platform stats and processing state. The shield also demotes again; the last active admin can never be removed.
-7. **Public availability**: in **Authentication → Providers → Email**, turn ON **Allow new users to sign up**. Anyone can now register as a Creator from the app's **Create Account** tab. Leave it OFF for an invite-only deployment.
-8. If new users must confirm their email, configure custom SMTP (the built-in sender is rate limited) or turn **Confirm email** off — see the free-plan guide.
-9. Deploy the Edge Functions and set their secrets:
+4. New query: paste `supabase/migrations/0003_free_plan_guardrails.sql` and run it. **Required on the Free plan** — it adds storage quotas, media retention and the storage report.
+5. New query: paste `supabase/migrations/0004_account_connections.sql` and run it. It adds `user_connections` (the Supabase project URL + anon key attached to each account, owner-only through RLS) and readable names for Google/GitHub/guest accounts. Run it last.
+6. **Turn on the sign-in methods you want.** The login screen always shows Google, GitHub and guest, and explains what to enable if a provider is off. In **Authentication → Providers**: enable **Email** (and **Allow new users to sign up**), add your Google and GitHub OAuth client IDs, and enable **Anonymous sign-ins** for guest mode. Then add the redirect URLs in **Authentication → URL Configuration** — your web origin plus `clipverse://auth-callback` for the APK. Full click-by-click steps: [free-plan guide section 4](./SUPABASE_FREE_PLAN_SETUP.md#4-enable-google-github-and-guest-sign-in).
+7. Create your first account with whichever option you enabled. In a fresh project the **first user automatically becomes Admin, exactly once** (all later users are Creators).
+8. **Watch stats from a second phone**: sign in on the first phone → **Users & Usage** → tap the shield icon on any user → **Make admin**. That account can then sign in on another phone and see the same platform stats and processing state. The shield also demotes again; the last active admin can never be removed.
+9. Leave **Confirm email** off (or configure custom SMTP — the built-in sender is rate limited) if you want Google/GitHub/guest users to start instantly; email signups otherwise need confirmation. See the free-plan guide.
+10. Deploy the Edge Functions and set their secrets:
    - `supabase functions deploy invite-user manage-secrets oauth-connect admin-user-actions`
    - `ENCRYPTION_KEY`: a random 32+ character string (used to encrypt saved API keys in `service_credentials`).
    - `SUPABASE_SERVICE_ROLE_KEY`: automatically available inside Supabase Edge Functions.

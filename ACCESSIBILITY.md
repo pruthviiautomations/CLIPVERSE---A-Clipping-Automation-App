@@ -19,6 +19,10 @@ listed under [Known gaps](#known-gaps).
 - Interactive elements are real `<button>`, `<a>` and `<input>` elements; clickable `<div>`s are not used for primary actions.
 - The assistant is a `role="dialog"` with `aria-modal="true"`, a labelled close button, `Escape` to dismiss, and focus moved into the question field when it opens (`apps/web/src/components/SetupAssistant.tsx`).
 - Icon-only controls carry `aria-label`s (assistant launcher, notification bell, revoke/restore, make admin, close, copy).
+- The update banner is a polite live region (`role="status"`, `aria-live="polite"`) so a background check announces itself without stealing focus, and its dismiss button is labelled.
+- Settings toggles are real `role="switch"` buttons with `aria-checked` and an accessible name, not styled checkboxes or clickable divs.
+- The Account panel's switch/sign-out confirmation is a `role="dialog"` with `aria-modal="true"`, `Escape`, and explicit Cancel/confirm buttons; the destructive choice is described in text.
+- Social sign-in buttons combine the provider mark with the words "Continue with Google/GitHub"; colour is never the only label. Google and GitHub marks are `aria-hidden` decoration.
 
 ### Keyboard
 
@@ -79,8 +83,9 @@ only way to complete a task.
 
 These are real and tracked, not hidden:
 
-1. **Focus trap in the assistant panel.** `Escape` closes it and focus starts in
-   the input, but `Tab` can still reach the page behind the dialog.
+1. **Focus trap in the assistant panel and account dialogs.** `Escape` closes
+   them and focus starts inside, but `Tab` can still reach the page behind the
+   dialog.
 2. **Icon-only buttons are ~32–36 px.** That clears the WCAG 2.2 AA minimum
    (24 px) but is below the 44 px recommended for touch. Primary actions are
    full-height pills and are fine.
@@ -106,7 +111,10 @@ pnpm --filter @clipverse/web dev      # http://localhost:5173
 ```
 
 - **Keyboard:** unplug the mouse. `Tab` from the top: the first stop must be
-  *Skip to content*. Every button must show the lime outline.
+  *Skip to content*. Every button must show the lime outline. Open Settings →
+  Account and confirm `Escape` closes the sign-out dialog.
+- **Updates:** run `git log -1 --format=%h` and compare it with the short commit
+  shown under Settings → App updates.
 - **Zoom:** browser zoom to 200 % and 400 %; nothing may clip or overlap.
 - **Motion:** enable *Reduce motion* in the OS and reload; the fade/slide
   animations should disappear.

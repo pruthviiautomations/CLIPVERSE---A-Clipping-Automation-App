@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { WifiOff, ShieldOff, LogOut } from 'lucide-react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
+import { UpdateProvider } from './contexts/UpdateContext';
+import { UpdateBanner } from './components/UpdateBanner';
 import { initCapacitorPlugins, subscribeNetworkStatus } from './lib/capacitor';
 import { AppShell } from './components/layout/AppShell';
 import { SetupAssistant } from './components/SetupAssistant';
@@ -136,9 +138,16 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
-        {/* Setup guidance must be reachable before login, during setup, and after revocation. */}
-        <SetupAssistant />
+        <UpdateProvider>
+          <div className="flex flex-col h-full">
+            <UpdateBanner />
+            <div className="flex-1 min-h-0">
+              <AppRoutes />
+            </div>
+          </div>
+          {/* Setup guidance must be reachable before login, during setup, and after revocation. */}
+          <SetupAssistant />
+        </UpdateProvider>
       </AuthProvider>
     </BrowserRouter>
   );

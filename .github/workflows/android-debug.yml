@@ -53,7 +53,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Configure Android dark theme & permissions
+      - name: Configure Android theme, permissions, deep link & version
         working-directory: apps/web
         run: |
           set -euo pipefail
@@ -61,11 +61,41 @@ jobs:
           if ! grep -q "POST_NOTIFICATIONS" "$MANIFEST"; then
             sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|' "$MANIFEST"
           fi
+
+          # OAuth returns to the app through clipverse://auth-callback instead of
+          # an embedded WebView (Google blocks OAuth inside WebViews).
+          python3 - "$MANIFEST" <<'PY'
+          import pathlib, sys
+
+          path = pathlib.Path(sys.argv[1])
+          text = path.read_text()
+          if 'android:scheme="clipverse"' in text:
+              print('Deep link already present')
+          else:
+              intent = '''        <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="clipverse" android:host="auth-callback" />
+                  </intent-filter>
+          '''
+              text = text.replace('</activity>', intent + '    </activity>', 1)
+              path.write_text(text)
+              print('Added clipverse:// deep link')
+          PY
+
+          # Android only installs an APK as an update when versionCode increases.
+          VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))
+          sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
+          sed -i -E 's/versionName "[^"]*"/versionName "0.1.0"/' android/app/build.gradle
+          grep -nE "versionCode|versionName" android/app/build.gradle
+
           mkdir -p android/app/src/main/res/values
           cp native/android/res/values/styles.xml android/app/src/main/res/values/styles.xml
           echo "Applied native overlay:"
           ls -l android/app/src/main/res/values/styles.xml
           grep -c "uses-permission" "$MANIFEST"
+          grep -n "clipverse" "$MANIFEST"
 
       - name: Build Debug APK with Gradle
         working-directory: apps/web/android
@@ -95,6 +125,14 @@ jobs:
           tag_name: debug-latest
           name: CLIPVERSE Debug APK (Latest)
           prerelease: true
+          body: |
+            Automatic build of `${{ github.ref_name }}`.
+
+            Commit: ${{ github.sha }}
+            Build: #${{ github.run_number }}
+            Workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Install this APK over the previous one — Android keeps the app's data.
           files: apps/web/clipverse-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

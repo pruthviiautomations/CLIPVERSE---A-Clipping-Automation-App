@@ -10,6 +10,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Three sign-in options**:
+  - Login and Create Account now offer **Google**, **GitHub** and **guest** (Supabase anonymous) buttons alongside email & password.
+  - Android OAuth opens the system browser (`@capacitor/browser`) and returns through the `clipverse://auth-callback` deep link, because Google blocks OAuth in embedded WebViews. The web build uses a PKCE redirect.
+  - `AuthContext` exposes `authProvider`/`isGuest`, and provider, guest and redirect failures map to actionable guidance instead of raw Supabase text (`lib/authErrors.ts`).
+- **Per-account workspace credentials**:
+  - New `supabase/migrations/0004_account_connections.sql`: `user_connections` stores the project URL + publishable anon key per account, owner-only through RLS, with https/length checks; `handle_new_user()` now derives names and avatars from OAuth metadata and gives guests a readable fallback.
+  - The app mirrors the connection on the device and reports whether it reached the account (`AccountPanel`).
+- **Settings → Account**: provider/role badges, avatar, workspace ref, masked anon key, credential sync status, a guest-data warning, **Switch account**, and **Sign out** with a confirmation dialog.
+- **In-app update checker**:
+  - Build metadata (`__APP_VERSION__`, `__BUILD_COMMIT__`, `__BUILD_NUMBER__`, `__BUILD_TIME__`) is injected by Vite.
+  - Checks the public `debug-latest` GitHub release shortly after launch, every 6 hours, on foreground, and from **Settings → App updates**; compares commit prefixes with an asset-timestamp fallback.
+  - A dismissible banner appears only when a newer build exists; the Settings card shows the installed version/commit, auto-check toggle, last-check time and APK download link.
+  - The Android workflow now bumps `versionCode` from the run number (so Android installs the APK as an update) and writes `Commit: <sha>` into the release body.
+- **Tests**: first `apps/web` Vitest suite (19 tests) covering release parsing/comparison, relative time and auth-error mapping; `pnpm --filter @clipverse/web test` is wired into the workspace.
+- **Docs**: README login/update features, `docs/SUPABASE_FREE_PLAN_SETUP.md` section 4 (Google/GitHub/guest + redirect URLs), `docs/PHONE_SETUP.md`, `docs/ARCHITECTURE.md` (§2.5/§2.6) and `ACCESSIBILITY.md`.
+
+### Changed
+- `supabase/config.toml`: anonymous sign-ins enabled; Google/GitHub provider stubs documented.
+- `detectSessionInUrl` is now `true` with `flowType: 'pkce'` so OAuth returns complete a session; device storage still overrides build-time Supabase config.
+- `docs/ARCHITECTURE.md` no longer claims Next.js or S3; it records React + Vite + Capacitor and Supabase Storage only.
 - **Public availability (Creator self-signup)**:
   - New `supabase/migrations/0002_public_access_and_admin_controls.sql`: one-shot `bootstrap_admin` marker, suspension metadata, audited role/status changes, last-admin lockout guard, and `admin_user_usage()` / `admin_platform_totals()` reporting functions.
   - App login screen now has a **Create Account** tab (`AuthContext.signUp`), with email-confirmation handling.

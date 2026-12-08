@@ -1,9 +1,36 @@
-import React, { useState } from 'react';
-import { Eye, EyeOff, AlertCircle, CheckCircle, ArrowRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Eye, EyeOff, AlertCircle, CheckCircle, ArrowRight, Github, UserRound, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Logo } from '../components/brand/Logo';
 
 type Mode = 'signin' | 'signup';
+type PendingProvider = 'google' | 'github' | 'guest' | null;
+
+const SWITCH_ACCOUNT_KEY = 'cv_switch_account';
+
+/** Official four-colour Google mark, inline so no extra request is needed. */
+function GoogleMark({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96H1.24v3.09A11.99 11.99 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.27 14.3a7.2 7.2 0 0 1 0-4.6V6.61H1.24a12 12 0 0 0 0 10.78l4.03-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44A11.6 11.6 0 0 0 12 0 11.99 11.99 0 0 0 1.24 6.61l4.03 3.09C6.22 6.86 8.87 4.75 12 4.75Z"
+      />
+    </svg>
+  );
+}
 
 export function LoginPage() {
   const [mode, setMode] = useState<Mode>('signin');
@@ -12,9 +39,27 @@ export function LoginPage() {
   const [displayName, setDisplayName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [pending, setPending] = useState<PendingProvider>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const { signIn, signUp } = useAuth();
+  const {
+    signIn,
+    signUp,
+    signInWithProvider,
+    continueAsGuest,
+    authError,
+    clearAuthError,
+  } = useAuth();
+
+  useEffect(() => {
+    if (localStorage.getItem(SWITCH_ACCOUNT_KEY)) {
+      localStorage.removeItem(SWITCH_ACCOUNT_KEY);
+      setNotice('You are signed out. Choose an account to continue.');
+    }
+  }, []);
+
+  const combinedError = error || (authError ?? null);
+  const isBusy = isLoading || pending !== null;
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -22,10 +67,15 @@ export function LoginPage() {
     setNotice(null);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  function clearErrors() {
     setError(null);
     setNotice(null);
+    if (authError) clearAuthError();
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    clearErrors();
 
     if (!email || !password) {
       setError('Please enter your email and password.');
@@ -39,19 +89,45 @@ export function LoginPage() {
     setIsLoading(true);
 
     if (mode === 'signup') {
-      const { error, needsEmailConfirmation } = await signUp(email, password, displayName || undefined);
-      if (error) {
-        setError(error);
+      const { error: signUpError, needsEmailConfirmation } = await signUp(
+        email,
+        password,
+        displayName || undefined
+      );
+      if (signUpError) {
+        setError(signUpError);
       } else if (needsEmailConfirmation) {
         setNotice('Account created. Check your email to confirm the address, then sign in.');
         setMode('signin');
       }
     } else {
-      const { error } = await signIn(email, password);
-      if (error) setError(error);
+      const { error: signInError } = await signIn(email, password);
+      if (signInError) setError(signInError);
     }
 
     setIsLoading(false);
+  }
+
+  async function handleProvider(provider: 'google' | 'github') {
+    clearErrors();
+    setPending(provider);
+    const { error: providerError } = await signInWithProvider(provider);
+    if (providerError) {
+      setError(providerError);
+      setPending(null);
+    }
+    // On success the web build navigates away and Android leaves the app for
+    // the browser, so the button stays in its busy state on purpose.
+  }
+
+  async function handleGuest() {
+    clearErrors();
+    setPending('guest');
+    const { error: guestError } = await continueAsGuest();
+    if (guestError) {
+      setError(guestError);
+      setPending(null);
+    }
   }
 
   const isSignIn = mode === 'signin';
@@ -69,16 +145,24 @@ export function LoginPage() {
         <h1 className="display-text text-[2.75rem] text-text-primary mt-10">
           {isSignIn ? 'Sign in' : 'Create account'}
         </h1>
-        <p className="text-text-secondary text-[15px] leading-relaxed mt-2 mb-8">
+        <p className="text-text-secondary text-[15px] leading-relaxed mt-2 mb-7">
           {isSignIn
             ? 'Your autonomous clipping workspace.'
             : 'Free Creator account — start clipping in minutes.'}
         </p>
 
-        {error && (
+        {combinedError && (
           <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-status-error/10 border border-status-error/25 mb-5">
             <AlertCircle size={17} className="text-status-error shrink-0 mt-0.5" />
-            <p className="text-status-error text-sm leading-relaxed">{error}</p>
+            <p className="text-status-error text-sm leading-relaxed flex-1">{combinedError}</p>
+            <button
+              type="button"
+              onClick={clearErrors}
+              className="text-status-error/80 hover:text-status-error p-1 -m-1"
+              aria-label="Dismiss error"
+            >
+              <X size={15} />
+            </button>
           </div>
         )}
 
@@ -88,6 +172,61 @@ export function LoginPage() {
             <p className="text-status-success text-sm leading-relaxed">{notice}</p>
           </div>
         )}
+
+        {/* Three account options: Google, GitHub, guest. */}
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => handleProvider('google')}
+            disabled={isBusy}
+            className="w-full flex items-center justify-center gap-3 py-3.5 px-5 rounded-pill border border-border-strong bg-bg-card hover:bg-bg-hover text-text-primary font-medium transition-colors disabled:opacity-60"
+          >
+            {pending === 'google' ? (
+              <span className="w-[18px] h-[18px] border-2 border-brand-accent/25 border-t-brand-accent rounded-full animate-spin" />
+            ) : (
+              <GoogleMark />
+            )}
+            <span>Continue with Google</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleProvider('github')}
+            disabled={isBusy}
+            className="w-full flex items-center justify-center gap-3 py-3.5 px-5 rounded-pill border border-border-strong bg-bg-card hover:bg-bg-hover text-text-primary font-medium transition-colors disabled:opacity-60"
+          >
+            {pending === 'github' ? (
+              <span className="w-[18px] h-[18px] border-2 border-brand-accent/25 border-t-brand-accent rounded-full animate-spin" />
+            ) : (
+              <Github size={18} />
+            )}
+            <span>Continue with GitHub</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleGuest}
+            disabled={isBusy}
+            className="w-full flex items-center justify-center gap-3 py-3 px-5 rounded-pill border border-border-default bg-transparent hover:bg-bg-hover text-text-secondary hover:text-text-primary font-medium transition-colors disabled:opacity-60"
+          >
+            {pending === 'guest' ? (
+              <span className="w-4 h-4 border-2 border-brand-accent/25 border-t-brand-accent rounded-full animate-spin" />
+            ) : (
+              <UserRound size={18} />
+            )}
+            <span>Continue as guest</span>
+          </button>
+        </div>
+
+        <p className="text-text-muted text-[11px] leading-relaxed text-center mt-2.5">
+          Guest accounts stay on this device and cannot be recovered after sign-out.
+        </p>
+
+        <div className="flex items-center gap-3 my-6" aria-hidden="true">
+          <span className="h-px flex-1 bg-border-default" />
+          <span className="text-text-muted text-xs">or use email</span>
+          <span className="h-px flex-1 bg-border-default" />
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {!isSignIn && (
@@ -163,7 +302,7 @@ export function LoginPage() {
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isBusy}
             className="btn-primary w-full text-base py-4 mt-2 disabled:opacity-60"
           >
             {isLoading ? (
@@ -197,7 +336,8 @@ export function LoginPage() {
         <p className="text-text-muted text-xs text-center leading-relaxed mt-8">
           Forgot your password? Ask an admin to send a reset link from the Supabase dashboard.
           <br />
-          Accounts are free. Anyone can join, and an existing admin can promote you later.
+          Accounts are free. Google, GitHub and guest sign-in work as soon as the providers are
+          enabled in your Supabase project.
         </p>
       </div>
     </div>

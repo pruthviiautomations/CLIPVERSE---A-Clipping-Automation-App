@@ -35,7 +35,7 @@ Two consequences worth internalising before you start:
 1. **Media, not metadata, is the scarce resource.** A 1080×1920 clip is roughly
    3–15 MB, so 1 GB holds roughly 70–300 clips *in total*, across all users.
    CLIPVERSE defaults to a 250 MB per-user cap, a 950 MB global cap and a
-   7-day media retention, all configurable (section 6).
+   7-day media retention, all configurable (section 7).
 2. **Free projects pause.** A paused project returns errors to the app until
    you restore it from the dashboard. The keep-alive workflow below prevents it.
 
@@ -56,7 +56,7 @@ You now have a **project ref**, visible in the URL:
 
 ---
 
-## 3. Run the three migrations — in this order
+## 3. Run the four migrations — in this order
 
 Supabase dashboard → **SQL Editor** → **New query**. Paste the whole file, press
 **Run**, wait for *"Success. No rows returned"*, then repeat for the next one.
@@ -66,11 +66,12 @@ Supabase dashboard → **SQL Editor** → **New query**. Paste the whole file, p
 | 1 | `supabase/migrations/0001_initial_schema.sql` | 16 tables, RLS, private media bucket |
 | 2 | `supabase/migrations/0002_public_access_and_admin_controls.sql` | public-signup safety, revocation, per-user usage |
 | 3 | `supabase/migrations/0003_free_plan_guardrails.sql` | storage quotas, retention, admin storage report |
+| 4 | `supabase/migrations/0004_account_connections.sql` | per-account workspace connection, OAuth/guest profile names |
 
 **Do not enable signups before 0002 has run.** 0001 alone trusts the role value
 the client sends at signup; 0002 removes that path. Running them out of order
 briefly reopens a privilege-escalation hole, and 0003 will fail because it
-extends a function created by 0002.
+extends a function created by 0002. 0004 is additive and safe to re-run.
 
 If you prefer the CLI:
 
@@ -95,7 +96,60 @@ ORDER BY key;
 
 ---
 
-## 4. Get the keys — and never swap them
+## 4. Enable Google, GitHub and guest sign-in
+
+The login screen always shows all four options (Google, GitHub, guest, email),
+but each provider has to be enabled once for the project. Until then the app
+shows a short explanation instead of a broken button.
+
+### Google
+
+1. Google Cloud Console → **APIs & Services → OAuth consent screen** → External.
+2. **Credentials → Create credentials → OAuth client ID → Web application**.
+3. Authorized redirect URI:
+   `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. Supabase → **Authentication → Providers → Google**: paste the client ID and
+   secret, enable, save.
+
+### GitHub
+
+1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**.
+2. Homepage URL: your app origin. Authorization callback URL:
+   `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Supabase → **Authentication → Providers → GitHub**: paste the client ID and
+   secret, enable, save.
+
+### Guest (anonymous)
+
+Supabase → **Authentication → Sign In / Providers** → enable **Anonymous
+sign-ins**. No email is involved; a guest is a real account scoped by RLS. A
+guest session cannot be recovered after sign-out, so the app warns before it
+lets one go.
+
+### Redirect URLs (required)
+
+Supabase → **Authentication → URL Configuration → Redirect URLs**, add every
+place the app runs:
+
+- `http://localhost:5173` — local web development
+- `https://<your-deployed-origin>` — hosted web build
+- `clipverse://auth-callback` — the Android APK
+
+The APK opens OAuth in the system browser (Google refuses embedded WebViews) and
+returns through the `clipverse://` deep link registered at build time. Nothing
+needs to be configured on the phone.
+
+### What the app stores
+
+After sign-in the app attaches the Supabase **project URL + anon key** to the
+account in `user_connections` (owner-only through RLS) and mirrors it on the
+device. The service key is never stored or requested. A device still needs the
+project URL once to reach the account, because OAuth authenticates *inside* a
+project.
+
+---
+
+## 5. Get the keys — and never swap them
 
 Dashboard → **Project Settings → API**:
 
@@ -114,7 +168,7 @@ or ask the in-app Setup Assistant: *"where do i find my supabase anon key"*.
 
 ---
 
-## 5. Edge Functions and their secrets
+## 6. Edge Functions and their secrets
 
 ```bash
 supabase functions deploy invite-user manage-secrets oauth-connect admin-user-actions
@@ -133,7 +187,7 @@ through RLS, it just cannot also invalidate already-issued tokens.
 
 ---
 
-## 6. Free-plan settings the app reads at runtime
+## 7. Free-plan settings the app reads at runtime
 
 These rows in `platform_settings` are the control panel. Edit them in the SQL
 Editor; the worker picks them up on its next sweep.
@@ -167,7 +221,7 @@ worry about — but do not store base64 videos in `clips.storage_url`.
 
 ---
 
-## 7. Email confirmation — the one thing that will block public signup
+## 8. Email confirmation — the one thing that will block public signup
 
 `supabase/config.toml` in this repository defaults to **Option A** below, so a
 fresh deployment accepts signups without any SMTP setup. Switch to Option B when
@@ -196,14 +250,14 @@ tab will return a "signups disabled" error even though the code supports it.
 
 ---
 
-## 8. Keep the free project awake (no paid plan)
+## 9. Keep the free project awake (no paid plan)
 
 Free projects pause after 7 days without database activity. The repository has a
 workflow for it:
 
 1. GitHub → **Settings → Secrets and variables → Actions**.
 2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the same two values as
-   section 4 — they are also what bakes the backend into the APK).
+   section 5 — they are also what bakes the backend into the APK).
 3. `.github/workflows/supabase-keepalive.yml` runs daily at 06:17 UTC and reads
    one row from `profiles`. That is enough activity to prevent the pause, costs
    nothing, and is skipped automatically when the secrets are absent.
@@ -212,7 +266,7 @@ You can also run it by hand: **Actions → Supabase keep-alive → Run workflow*
 
 ---
 
-## 9. Backups without the Pro plan
+## 10. Backups without the Pro plan
 
 The Free plan has **no automatic backups**. `.github/workflows/supabase-backup.yml`
 runs `pg_dump` weekly and keeps 90 days of artifacts.
@@ -244,7 +298,7 @@ the dump contains encrypted provider keys, and they are useless without it.
 
 ---
 
-## 10. Point the app at the project
+## 11. Point the app at the project
 
 Two paths, and the second is the one to use for an APK you hand to other people:
 
@@ -259,7 +313,7 @@ either pair works — you do not need both.
 
 ---
 
-## 11. First-run verification
+## 12. First-run verification
 
 1. Sign up. In a fresh project the **first account becomes Admin exactly
    once** (`platform_settings.bootstrap_admin`). Every later account is a
@@ -286,7 +340,7 @@ SELECT id, file_size_limit, allowed_mime_types FROM storage.buckets;
 
 ---
 
-## 12. Staying inside the limits — practical rules
+## 13. Staying inside the limits — practical rules
 
 - **Do not enable** Point-in-Time Recovery, read replicas, custom domains, log
   drains, branching, or image transformations. All are paid. Nothing in the app
@@ -306,12 +360,12 @@ SELECT id, file_size_limit, allowed_mime_types FROM storage.buckets;
 
 ---
 
-## 13. Troubleshooting
+## 14. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `signups disabled` on Create account | Dashboard toggle off | Authentication → Providers → Email → enable signups |
-| User never receives the confirmation email | Built-in SMTP rate limit | Section 7, option A or B |
+| User never receives the confirmation email | Built-in SMTP rate limit | Section 8, option A or B |
 | `function admin_user_usage does not exist` | 0002 not applied | Run the SQL Editor migrations in order |
 | `This account has used … MB of its … clip storage` | Per-user cap reached | Delete clips, or raise `per_user_storage_mb` |
 | `CLIPVERSE storage is full` | Global cap reached | Lower `clip_retention_days`; wait for the worker sweep |

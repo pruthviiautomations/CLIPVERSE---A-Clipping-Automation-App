@@ -47,7 +47,7 @@ flowchart TD
 ## 2. Core Components
 
 ### 2.1 Web Dashboard (`apps/web`)
-- **Framework**: Next.js (App Router, React, TypeScript, Tailwind CSS)
+- **Framework**: React 18 + Vite + TypeScript + Tailwind CSS, packaged for Android with Capacitor 7
 - **Role**:
   - Unified user dashboard for managing channels, viewing automation jobs, editing generated clips, and monitoring metrics.
   - Interactive video clip previewer and subtitle/crop fine-tuner.
@@ -68,8 +68,21 @@ flowchart TD
 
 ### 2.4 Data & Storage Layer
 - **Relational Database**: PostgreSQL / Supabase for structured relational entities (Users, Channels, VideoUploads, Clips, Jobs, Analytics).
-- **Blob Storage**: S3-compatible cloud storage (Cloudflare R2, AWS S3, or Supabase Storage) for source videos, audio extracts, rendered clips, and thumbnails.
+- **Blob Storage**: Supabase Storage only — the private `clipverse-media` bucket holds source videos, audio extracts, rendered clips and thumbnails behind RLS and signed URLs.
 - **Job Queue**: the `processing_jobs` table itself, claimed with `FOR UPDATE SKIP LOCKED` and retried by the worker with stale-lock recovery — no Redis/BullMQ dependency.
+
+### 2.5 Accounts, Sessions & Workspace Connection
+- **Sign-in methods**: Supabase Auth with Google and GitHub OAuth, anonymous ("guest") sessions, and email + password. Google refuses OAuth inside an embedded WebView, so the Android shell opens the system browser (`@capacitor/browser`) and returns through the `clipverse://auth-callback` deep link; the web build uses the normal full-page PKCE redirect.
+- **Profile creation**: the `handle_new_user()` trigger creates the `profiles` row, derives a display name/avatar from OAuth metadata, and assigns `creator` — or the one-shot bootstrap `admin`. A client-supplied role is ignored.
+- **Per-account credentials**: after sign-in the app upserts the Supabase project URL + anon key into `user_connections` (primary key `user_id`, owner-only RLS) and mirrors it in device storage. The anon key is publishable; the service key never reaches the client.
+- **Session handling**: `AuthContext` refreshes the profile whenever the app returns to the foreground so a revoked account loses access without waiting for a token refresh. Settings → Account exposes the provider, workspace, sign-out and switch-account flows; a guest is warned that signing out is irreversible.
+- **Deep-link surface**: `clipverse://auth-callback` is the single custom scheme, added to the generated `AndroidManifest.xml` in CI and listed in the Supabase redirect allow-list.
+
+### 2.6 In-App Update Checker
+- **Build identity**: Vite injects `__APP_VERSION__`, the short `__BUILD_COMMIT__`, `__BUILD_NUMBER__` (CI run number) and `__BUILD_TIME__` at compile time.
+- **Published build**: the Android workflow rewrites the `debug-latest` GitHub release on every push, bumps `versionCode` from the run number (so Android installs it as an update), and writes `Commit: <sha>` into the release body.
+- **Check**: `fetchLatestRelease()` reads the public GitHub API (no token, no secrets), compares commit prefixes first and asset timestamps as a fallback, and reports `available` / `current` / `error`. Checks run shortly after launch, every 6 hours, on foreground, and on demand from Settings.
+- **Surfacing**: a dismissible `UpdateBanner` sits at the top of the shell and a Settings → **App updates** card shows the installed version/commit, the auto-check toggle, last-check time and the APK download link.
 
 ---
 
@@ -106,6 +119,6 @@ flowchart TD
 ## 4. Security & Compliance Architecture
 
 - **OAuth Credential Vault**: Third-party social tokens (YouTube, Meta, TikTok) are encrypted at rest using AES-256 before database storage.
-- **Least Privilege Access**: Presigned S3 URLs expire after short durations; client never accesses storage buckets with administrative credentials.
+- **Least Privilege Access**: Supabase Storage access is granted through short-lived signed URLs or RLS-checked uploads; the client never holds a service-role credential.
 - **Worker Isolation**: Video rendering and AI execution run in sandboxed worker environments with strict memory and CPU quotas.
 - **Data Retention**: Temporary media files in scratch/temp directories are automatically pruned after rendering is completed.

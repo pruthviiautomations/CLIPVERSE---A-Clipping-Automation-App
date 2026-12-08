@@ -7,7 +7,7 @@
 
 ## Last Updated
 - **Date**: 2026-12-08
-- **Active Branch**: `develop` (clean, in sync with `origin`)
+- **Active Branch**: `develop` (Phase 13 changes verified locally; commit pending)
 - **Default Branch**: `main` and `develop` share the same verified tree; CI and the Android debug build are green on the current head.
 - **Releases**: `debug-latest` → `clipverse-debug.apk` (~5.2 MB, rebuilt from the latest `main` on every push); `demo-latest` → `clipverse-setup-assistant.mp4` (~1.6 MB), `setup-assistant-demo.gif` (~2.3 MB), `frame-14s.png` (~0.5 MB).
 
@@ -16,6 +16,9 @@
   - Whole app re-skinned to the lime-on-black design.
   - Only Free-plan Supabase features are used, and the limits are enforced in the product.
   - There is no owner-only tier: the elevated role is simply **admin**, and any admin can promote another user so stats can be watched from a second phone.
+
+- **Phase 13 — Google/GitHub/guest accounts, per-account credentials, in-app updates**
+  - Verified locally on 2026-12-08; live Supabase OAuth/guest and device update-prompt testing remains pending.
 
 ## What Phase 12 Added
 
@@ -89,7 +92,7 @@
 6. External clipping providers (`OpenShorts`, `ClipSDK`, `Cutawan`, `SupoClip`) remain `manual_only` / `unverified`.
 
 ## Exact Next Steps
-1. Create the free-plan Supabase project; run `0001`, `0002`, `0003`; deploy `invite-user manage-secrets oauth-connect admin-user-actions`; set `ENCRYPTION_KEY`.
+1. Create the free-plan Supabase project; run `0001` through `0004`; deploy `invite-user manage-secrets oauth-connect admin-user-actions`; set `ENCRYPTION_KEY`.
 2. Add `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (and optionally `SUPABASE_DB_URL` for backups) to GitHub secrets, then dispatch `android-debug.yml` and install the APK from `debug-latest`.
 3. Sign up the first account (becomes admin), sign up a second, confirm the shield action promotes it and the stats are visible on the second device.
 4. Configure SMTP (or disable email confirmations) before advertising the app publicly.

@@ -25,16 +25,16 @@ With CLIPVERSE, content creators, media teams, and agencies can automatically di
 
 ## 🔑 Connect Supabase — login setup & API key
 
-The app has no built-in account system: **Supabase is the login backend**. Until a
-project is connected, the app opens on **Setup**; after that you get the normal
+The app uses **Supabase Auth** as its account backend. Until a project is
+connected, the app opens on **Setup**; after that you get the normal
 **Sign in / Create account** screen.
 
-1. **Create a free project** at [supabase.com](https://supabase.com/dashboard), then run `0001` → `0002` → `0003` from `supabase/migrations/` in the SQL Editor ([full guide](docs/SUPABASE_FREE_PLAN_SETUP.md)).
+1. **Create a free project** at [supabase.com](https://supabase.com/dashboard), then run `0001` → `0002` → `0003` → `0004` from `supabase/migrations/` in the SQL Editor ([full guide](docs/SUPABASE_FREE_PLAN_SETUP.md)).
 2. **Copy two values** — Supabase → **Project Settings → API**:
    - **Project URL** — `https://<ref>.supabase.co`
    - **anon / publishable key** — the long public key. *Never* the `service_role` / secret key.
-3. **Paste both** into the app's Setup screen and tap **Connect & Continue** (they are stored on the device only), or add them as GitHub secrets so the APK ships configured.
-4. **Create your account** — the first one becomes the admin; everyone after that is a creator and can sign up freely.
+3. **Paste both** into the app's Setup screen and tap **Connect & Continue** — the pair is cached on the device and attached to the signed-in account (`user_connections`, owner-only RLS) — or add them as GitHub secrets so the APK ships configured.
+4. **Pick an account** — **Google**, **GitHub**, **guest**, or email & password. The first account becomes the admin; everyone after that is a creator and can sign up freely. Google, GitHub and guest need to be switched on once in **Authentication → Providers** and **URL Configuration** ([step-by-step](docs/SUPABASE_FREE_PLAN_SETUP.md#4-enable-google-github-and-guest-sign-in)).
 
 [![Setup assistant walkthrough — finding the Supabase URL and anon key](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/setup-assistant-demo.gif)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/clipverse-setup-assistant.mp4)
 
@@ -52,6 +52,8 @@ project is connected, the app opens on **Setup**; after that you get the normal
 - **📊 Performance Analytics**: Aggregates view counts, watch time, and engagement metrics across channels to highlight top-performing clips.
 - **👥 Multi-Channel Management**: Manage multiple creator brands, client channels, and social accounts in one workspace.
 - **🎛️ Unified Studio Dashboard**: Review, fine-tune, edit captions, and monitor background processing jobs in real time.
+- **🔐 Three ways in**: Google, GitHub, or a guest session, alongside email & password. The Setup Assistant and Cloud Setup Assistant cover the provider configuration; every account stores its own workspace credentials and can switch account or sign out from **Settings → Account**.
+- **⬆️ Built-in updates**: The app checks the published GitHub release after launch and every 6 hours, shows a dismissible banner when a newer build exists, and lets you check manually from **Settings → App updates** with the installed version, commit and APK download link.
 - **🌍 Open to everyone**: Public self-signup — no invite needed; any admin can promote another account so platform stats and processing state can be checked from a second phone. Admin rights are least-privilege, audited, and cannot be self-granted.
 - **🪫 Free-plan first**: Runs entirely on the Supabase Free plan — 50 MB/file caps, per-user and global storage quotas, media retention, keep-alive and free `pg_dump` backups. No paid add-on is required.
 
@@ -148,7 +150,7 @@ CLIPVERSE/
    ```
 
 4. **Set up Supabase** (free plan, phone-friendly):
-   Follow [docs/SUPABASE_FREE_PLAN_SETUP.md](docs/SUPABASE_FREE_PLAN_SETUP.md) — create the project, run migrations `0001` → `0003`, deploy the Edge Functions, then paste `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` into `.env` (or GitHub secrets for the APK). [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md) covers the same steps from a phone.
+   Follow [docs/SUPABASE_FREE_PLAN_SETUP.md](docs/SUPABASE_FREE_PLAN_SETUP.md) — create the project, run migrations `0001` → `0004`, enable the sign-in providers, deploy the Edge Functions, then paste `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` into `.env` (or GitHub secrets for the APK). [docs/PHONE_SETUP.md](docs/PHONE_SETUP.md) covers the same steps from a phone.
 
    > 📺 **Watch instead:** [setup assistant walkthrough (23 s)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/clipverse-setup-assistant.mp4) — finding the Supabase URL and anon key from inside the app, recorded from the real build. Poster frame: [14 s](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/frame-14s.png).
 

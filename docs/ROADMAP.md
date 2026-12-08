@@ -29,6 +29,7 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 | Phase 10 | Live Cloud Testing, Gradle APK Verification & GitHub Release Delivery | In Progress — Debug APK verified; Release APK awaiting signing secrets |
 | Phase 11 | Public Launch: self-signup, admin revocation, per-user usage, in-app setup assistant | Implemented (Awaiting Supabase secrets to enable in a live APK) |
 | Phase 12 | Lime-on-black redesign + Supabase Free-plan guardrails + admin promotion | Implemented — 0003, retention worker, keep-alive/backup workflows, admin role grant |
+| Phase 13 | Google/GitHub/guest accounts, per-account credentials, in-app update checker | Implemented — 0004, OAuth deep link, account panel, `debug-latest` release check |
 
 ---
 
@@ -64,6 +65,17 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] "Access revoked" screen; profile re-checked when the app returns to the foreground
 - [x] In-app Setup Assistant chatbot, restricted to CLIPVERSE setup/troubleshooting (allowlist knowledge base, no LLM, no API key)
 - [ ] Live end-to-end test with a real Supabase project and two accounts
+
+### 3d. Accounts & In-App Updates (Phase 13)
+- [x] Login/signup offers **Google**, **GitHub**, **guest** and email & password in both modes (`LoginPage.tsx`)
+- [x] `AuthContext`: `signInWithProvider`, `continueAsGuest`, `authProvider`, `isGuest`, friendly provider errors (`lib/authErrors.ts`)
+- [x] Android OAuth through `@capacitor/browser` + `clipverse://auth-callback` deep link (manifest patched in CI), web through PKCE redirect (`detectSessionInUrl`)
+- [x] `supabase/migrations/0004_account_connections.sql`: `user_connections` (owner-only RLS, https/length checks) and OAuth/guest-aware `handle_new_user()`
+- [x] Settings → **Account**: provider/role badges, workspace ref, masked anon key, credential sync status, guest warning, **Switch account**, **Sign out** with confirmation
+- [x] In-app update checker: baked version/commit/time, public GitHub release fetch, 6-hour auto-check, foreground re-check, dismissible banner, **Settings → App updates** with manual check and APK link
+- [x] Android workflow: `versionCode` from run number, release body with commit SHA, deep-link intent filter
+- [x] Unit tests for release parsing/comparison and error mapping (`pnpm --filter @clipverse/web test`)
+- [ ] Live OAuth/guest and update-prompt test on a device against a real Supabase project
 
 ### 3c. Supabase Free-plan Compliance (Phase 12)
 - [x] `0003_free_plan_guardrails.sql`: 50 MB/file bucket cap + MIME allowlist, per-user and global storage quotas, `admin_storage_usage()`, retention columns, `housekeeping()`

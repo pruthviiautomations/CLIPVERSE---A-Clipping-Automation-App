@@ -14,6 +14,10 @@ site_url = "https://clipverse.app"
 # Privileged roles are assigned server-side only (see 0002 migration).
 enable_signup = true
 enable_manual_linking = false
+# Guest sign-in (Supabase "anonymous users"). Anonymous sessions are real
+# accounts scoped by RLS; they simply cannot be recovered after sign-out.
+# On a hosted project, enable this in Authentication → Sign In / Providers.
+enable_anonymous_users = true
 
 [auth.email]
 enable_signup = true
@@ -34,3 +38,23 @@ verify_jwt = true
 
 [functions.oauth-connect]
 verify_jwt = true
+
+# ------------------------------------------------------------------------------
+# Social sign-in (optional)
+# ------------------------------------------------------------------------------
+# Create the OAuth apps, then enable the provider in the dashboard and add
+# these redirect URLs under Authentication → URL Configuration:
+#   http://localhost:5173            (web dev)
+#   https://<your-host>              (web production)
+#   clipverse://auth-callback        (Android shell)
+[auth.external.google]
+enabled = false
+client_id = ""
+secret = ""
+redirect_uri = "http://localhost:54321/auth/v1/callback"
+
+[auth.external.github]
+enabled = false
+client_id = ""
+secret = ""
+redirect_uri = "http://localhost:54321/auth/v1/callback"
