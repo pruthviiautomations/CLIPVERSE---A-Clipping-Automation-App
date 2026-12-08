@@ -118,7 +118,7 @@ CLIPVERSE/
 
 ---
 
-## 🚀 Getting Started
+## 🔥 Getting Started
 
 ### Prerequisites
 - Node.js (v20+ LTS recommended)
