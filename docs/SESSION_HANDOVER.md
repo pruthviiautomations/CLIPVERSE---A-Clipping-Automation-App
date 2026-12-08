@@ -8,8 +8,8 @@
 ## Last Updated
 - **Date**: 2026-12-08
 - **Active Branch**: `develop` (clean, in sync with `origin`)
-- **Default Branch**: `main` at `2dada0e` — same verified tree as `develop`; CI and the Android debug build are green on that commit.
-- **Releases**: `debug-latest` → `clipverse-debug.apk` (5,176,751 B, built from `2dada0e`); `demo-latest` → `clipverse-setup-assistant.mp4` (1,583,152 B), `setup-assistant-demo.gif` (2,283,481 B), `frame-14s.png` (503,481 B).
+- **Default Branch**: `main` and `develop` share the same verified tree; CI and the Android debug build are green on the current head.
+- **Releases**: `debug-latest` → `clipverse-debug.apk` (~5.2 MB, rebuilt from the latest `main` on every push); `demo-latest` → `clipverse-setup-assistant.mp4` (~1.6 MB), `setup-assistant-demo.gif` (~2.3 MB), `frame-14s.png` (~0.5 MB).
 
 ## Last Completed Milestone
 - **Phase 12 — Lime design system, Supabase Free-plan guardrails, admin promotion**
