@@ -51,7 +51,7 @@ project is connected, the app opens on **Setup**; after that you get the normal
 - **📊 Performance Analytics**: Aggregates view counts, watch time, and engagement metrics across channels to highlight top-performing clips.
 - **👥 Multi-Channel Management**: Manage multiple creator brands, client channels, and social accounts in one workspace.
 - **🎛️ Unified Studio Dashboard**: Review, fine-tune, edit captions, and monitor background processing jobs in real time.
-- **🌍 Open to everyone**: Public self-signup with email confirmation; any admin can promote another account so platform stats and processing state can be checked from a second phone. Admin rights are least-privilege, audited, and cannot be self-granted.
+- **🌍 Open to everyone**: Public self-signup — no invite needed; any admin can promote another account so platform stats and processing state can be checked from a second phone. Admin rights are least-privilege, audited, and cannot be self-granted.
 - **🪫 Free-plan first**: Runs entirely on the Supabase Free plan — 50 MB/file caps, per-user and global storage quotas, media retention, keep-alive and free `pg_dump` backups. No paid add-on is required.
 
 ---
@@ -78,12 +78,13 @@ For full architectural diagrams, component interactions, and data flow pipelines
 
 | Layer | Technologies |
 | --- | --- |
-| **Frontend Dashboard** | Next.js, React, TypeScript, Tailwind CSS, Lucide Icons |
-| **Backend & APIs** | Node.js / TypeScript, Next.js API Handlers, Express/Fastify |
-| **Video Engine** | FFmpeg, OpenCV / MediaPipe (Face Tracking), Python Worker |
-| **AI & Transcription** | OpenAI Whisper / Deepgram, OpenAI GPT-4o / Claude 3.5 Sonnet |
-| **Database & Cache** | PostgreSQL / Supabase, Redis (BullMQ queue) |
-| **Storage** | Cloudflare R2 / AWS S3 (Presigned URLs) |
+| **Frontend Dashboard** | React 18 + Vite, TypeScript, Tailwind CSS, Lucide icons, Recharts |
+| **Mobile Shell** | Capacitor 7 (Android APK), safe-area layout, bottom tab bar |
+| **Backend & Data** | Supabase (Postgres, Auth, Storage, Row Level Security, Edge Functions) |
+| **Worker** | Node.js / TypeScript service with atomic Postgres job locking — no Redis on the Free plan |
+| **Video Engine** | FFmpeg (9:16 reframe, SRT burn-in, audio normalisation) + Whisper transcription + GPT-4o highlight scoring |
+| **Publishing** | YouTube Shorts, TikTok, Instagram Reels, Facebook Reels adapters |
+| **Storage** | Supabase Storage (50 MB/file cap, per-user and global quotas) |
 | **Package Manager** | `pnpm` |
 
 ---
@@ -137,7 +138,7 @@ CLIPVERSE/
 2. **Configure environment variables**:
    ```bash
    cp .env.example .env
-   # Edit .env with your database, Redis, S3, and API credentials
+   # Fill in VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY (worker keys are optional locally)
    ```
 
 3. **Install dependencies**:
