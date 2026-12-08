@@ -39,7 +39,9 @@ export default {
         text: {
           primary: '#F7F8F5',
           secondary: '#A1A1AA',
-          muted: '#71717A',
+          // 4.68:1 on bg-elevated, 4.96:1 on bg-card, 5.23:1 on bg-primary.
+          // Kept above WCAG AA for normal text; see ACCESSIBILITY.md.
+          muted: '#82828B',
           disabled: '#52525B',
         },
         border: {

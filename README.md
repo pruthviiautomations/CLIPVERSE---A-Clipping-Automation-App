@@ -22,6 +22,25 @@ With CLIPVERSE, content creators, media teams, and agencies can automatically di
 
 ---
 
+## 🔑 Connect Supabase — login setup & API key
+
+The app has no built-in account system: **Supabase is the login backend**. Until a
+project is connected, the app opens on **Setup**; after that you get the normal
+**Sign in / Create account** screen.
+
+1. **Create a free project** at [supabase.com](https://supabase.com/dashboard), then run `0001` → `0002` → `0003` from `supabase/migrations/` in the SQL Editor ([full guide](docs/SUPABASE_FREE_PLAN_SETUP.md)).
+2. **Copy two values** — Supabase → **Project Settings → API**:
+   - **Project URL** — `https://<ref>.supabase.co`
+   - **anon / publishable key** — the long public key. *Never* the `service_role` / secret key.
+3. **Paste both** into the app's Setup screen and tap **Connect & Continue** (they are stored on the device only), or add them as GitHub secrets so the APK ships configured.
+4. **Create your account** — the first one becomes the admin; everyone after that is a creator and can sign up freely.
+
+[![Setup assistant walkthrough — finding the Supabase URL and anon key](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/setup-assistant-demo.gif)](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/clipverse-setup-assistant.mp4)
+
+*Real recording of the built app: open **Setup help**, ask “where do i find my supabase anon key”, follow the steps, copy the value. [Watch the MP4](https://github.com/pruthviiautomations/CLIPVERSE---A-Clipping-Automation-App/releases/download/demo-latest/clipverse-setup-assistant.mp4).*
+
+---
+
 ## ⚡ Key Features
 
 - **🤖 AI Video Clipping**: Automatically detects high-retention segments, emotional peaks, and viral hooks from long-form audio/video transcripts.
@@ -77,17 +96,22 @@ CLIPVERSE/
 ├── docs/                     # Comprehensive project documentation
 │   ├── ARCHITECTURE.md       # Architectural specifications & data flows
 │   ├── DEVELOPMENT.md        # Local environment & contributor guide
-│   └── ROADMAP.md            # Milestones and project delivery phases
+│   ├── PHONE_SETUP.md        # Phone-only setup walkthrough
+│   ├── ROADMAP.md            # Milestones and project delivery phases
+│   ├── SESSION_HANDOVER.md   # Current state & next steps
+│   └── SUPABASE_FREE_PLAN_SETUP.md  # Free-plan quotas and deployment
 ├── apps/                     # Application packages (web dashboard, API)
 ├── services/                 # Background processing microservices (worker)
 ├── packages/                 # Shared libraries, schemas, and configurations
 ├── .editorconfig             # Standard code formatting across editors
 ├── .env.example              # Environment variables template
 ├── .gitignore                # Git ignore configuration
+├── ACCESSIBILITY.md          # Accessibility status, contrast data and gaps
 ├── AGENTS.md                 # Mandatory engineering rules & agent guidelines
 ├── CHANGELOG.md              # Project change history
 ├── CODE_OF_CONDUCT.md        # Community conduct standards
 ├── CONTRIBUTING.md            # Contribution guidelines & Git commit rules
+├── LICENSE                   # MIT license
 ├── README.md                 # Project documentation overview
 └── SECURITY.md               # Security policy & vulnerability reporting
 ```
@@ -164,4 +188,13 @@ For security vulnerability reporting and security policies, please refer to [SEC
 
 ## 📄 License
 
-License status is currently pending confirmation with the repository owner.
+Released under the [MIT License](LICENSE) © 2026 pruthviiautomations — free to use,
+modify, and distribute, provided the copyright notice is retained.
+
+---
+
+## ♿ Accessibility
+
+The app targets WCAG 2.2 AA: keyboard access, visible focus, labelled icon
+controls, reduced-motion support and measured contrast. Known gaps and how to
+verify them are documented in [ACCESSIBILITY.md](ACCESSIBILITY.md).

@@ -46,6 +46,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-full bg-bg-primary overflow-hidden">
+      {/* Keyboard users can jump past the sidebar and mobile header. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-brand-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0A0B05]"
+      >
+        Skip to content
+      </a>
+
       {/* Sheet backdrop */}
       {sheetOpen && (
         <div
@@ -60,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Logo />
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav aria-label="Sections" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
           {allItems.map(({ path, label, icon: Icon }) => (
             <NavLink
               key={path}
@@ -186,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </NavLink>
         </header>
 
-        <main className="flex-1 overflow-y-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto focus:outline-none">
           <div className="animate-fade-in pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:pb-0">
             {children}
           </div>
@@ -194,6 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Mobile tab bar */}
         <nav
+          aria-label="Primary"
           className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-bg-secondary/95 backdrop-blur-md border-t border-border-default"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
         >

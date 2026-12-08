@@ -85,6 +85,7 @@ Before opening a pull request, ensure:
 3. Automated unit and integration tests run and pass (`pnpm test`).
 4. Diff is clean and touches only relevant files.
 5. All relevant documentation in `docs/` and `README.md` is updated.
+6. New UI keeps keyboard focus visible and passes the checks in [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ---
 

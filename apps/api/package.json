@@ -1,6 +1,7 @@
 {
   "name": "@clipverse/api",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "CLIPVERSE Core API Service",
   "main": "dist/index.js",

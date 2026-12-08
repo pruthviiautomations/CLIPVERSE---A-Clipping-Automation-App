@@ -69,7 +69,7 @@ function PlatformChips({ user }: { user: UsageRow }) {
   const active = PLATFORMS.filter(platform => user[platform.key] > 0);
 
   if (active.length === 0) {
-    return <span className="text-text-disabled text-xs">No published posts yet</span>;
+    return <span className="text-text-muted text-xs">No published posts yet</span>;
   }
 
   return (
