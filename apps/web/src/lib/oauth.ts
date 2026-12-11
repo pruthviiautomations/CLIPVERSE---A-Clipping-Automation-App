@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { App as CapacitorApp } from '@capacitor/app';
 import { supabase } from './supabase';
+import { describeAuthError } from './authErrors';
 
 export type SocialProvider = 'google' | 'github';
 
@@ -32,7 +33,7 @@ export async function startOAuth(provider: SocialProvider): Promise<{ error: str
       },
     });
 
-    if (error) return { error: error.message };
+    if (error) return { error: describeAuthError(error.message, provider) };
     if (!data?.url) return { error: 'Could not start sign-in. Try again.' };
 
     try {
@@ -47,7 +48,7 @@ export async function startOAuth(provider: SocialProvider): Promise<{ error: str
     provider,
     options: { redirectTo: window.location.origin },
   });
-  return { error: error?.message ?? null };
+  return { error: error ? describeAuthError(error.message, provider) : null };
 }
 
 /**
@@ -69,7 +70,7 @@ export async function installNativeAuthListener(
       /* the browser may already be closed */
     }
     const { error } = await supabase.auth.exchangeCodeForSession(url);
-    if (error && !disposed) onError?.(error.message);
+    if (error && !disposed) onError?.(describeAuthError(error.message, 'google')); // provider unknown at callback time
   };
 
   const listener = await CapacitorApp.addListener('appUrlOpen', ({ url }) => {
