@@ -251,6 +251,41 @@ tab will return a "signups disabled" error even though the code supports it.
 
 ---
 
+## 8a. Authentication email rate limit (10 per recipient per 24 hours)
+
+CLIPVERSE enforces a rate limit of **10 authentication emails per recipient per
+rolling 24-hour period**. This covers:
+
+- `password_reset` — forgot password flow
+- `email_confirmation` — signup confirmation
+- `email_confirmation_resend` — resend confirmation email
+
+### How it works
+
+1. The app calls the `auth-email-guard` Edge Function before Supabase sends any email.
+2. The function normalizes the email (lowercase + trim), hashes it with SHA-256
+   (the raw email is **never stored or logged**), and atomically increments a
+   counter in `public.auth_email_rate_limits` for a rolling 24-hour window.
+3. If the counter exceeds 10, the function returns HTTP 429 with:
+   `"You have reached the daily authentication email limit. Try again tomorrow."`
+4. The client shows a generic message and never reveals whether the email exists.
+
+### Migration
+
+Run `supabase/migrations/0006_auth_email_rate_limits.sql` in the SQL Editor.
+It creates the table, enables RLS (deny-all for normal users), and adds an
+atomic increment/check function restricted to `service_role`.
+
+### Important limitation
+
+Supabase’s built-in confirmation email is sent internally. This guard protects
+CLIPVERSE-initiated requests only — a person could still call the Supabase Auth
+API directly. A strict provider-wide limit would require replacing Supabase’s
+built-in email delivery with custom SMTP/Resend, which is not implemented
+unless explicitly requested.
+
+---
+
 ## 9. Keep the free project awake (no paid plan)
 
 Free projects pause after 7 days without database activity. The repository has a

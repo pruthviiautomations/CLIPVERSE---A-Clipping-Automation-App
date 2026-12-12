@@ -108,7 +108,11 @@ connected, the app opens on **Setup**; after that you get the normal
 - **👥 Multi-Channel Management**: Manage multiple creator brands, client channels, and social accounts in one workspace.
 - **🎛️ Unified Studio Dashboard**: Review, fine-tune, edit captions, and monitor background processing jobs in real time.
 - **🔐 Three ways in**: Google, GitHub, or a guest session, alongside email & password. The Setup Assistant and Cloud Setup Assistant cover the provider configuration; every account stores its own workspace credentials and can switch account or sign out from **Settings → Account**.
-- **⬆️ Built-in updates**: The app checks the published GitHub release after launch and every 6 hours, shows a dismissible banner when a newer build exists, and lets you check manually from **Settings → App updates** with the installed version, commit and APK download link.
+- **🔑 Forgot password**: Reset your password from the app — enter your email, receive a reset link, and set a new password (min 8 chars). The app never reveals whether an email exists.
+- **📧 Resend confirmation**: After signup, request a new confirmation email with a 60-second cooldown and daily rate-limit guard.
+- **📉 Auth email rate limit**: Max 10 authentication emails per recipient per rolling 24-hour period (password reset, confirmation, resend). Uses SHA-256 hashed emails — raw addresses are never stored.
+- **🛡️ Error boundary**: A global React error boundary catches crashes, shows a friendly CLIPVERSE screen with version/build info, "Try again" and "Return to sign in" options — no secrets or raw errors exposed.
+- **⬆️ Built-in updates**: The app checks the published GitHub release after launch and every 6 hours, shows a dismissible banner when a newer build exists, and lets you check manually from **Settings → App updates** with the installed version, commit and APK download link. APKs use versioned filenames (`CLIPVERSE-debug-v<version>.apk`) and install over previous versions without uninstalling.
 - **🌍 Open to everyone**: Public self-signup — no invite needed; any admin can promote another account so platform stats and processing state can be checked from a second phone. Admin rights are least-privilege, audited, and cannot be self-granted.
 - **🪫 Free-plan first**: Runs entirely on the Supabase Free plan — 50 MB/file caps, per-user and global storage quotas, media retention, keep-alive and free `pg_dump` backups. No paid add-on is required.
 

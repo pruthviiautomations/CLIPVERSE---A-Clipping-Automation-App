@@ -31,6 +31,8 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 | Phase 12 | Lime-on-black redesign + Supabase Free-plan guardrails + admin promotion | Implemented — 0003, retention worker, keep-alive/backup workflows, admin role grant |
 | Phase 13 | Google/GitHub/guest accounts, per-account credentials, in-app update checker | Implemented — 0004, OAuth deep link, account panel, `debug-latest` release check |
 | Phase 14 | Independent CLIPVERSE gameplay engine and post-publish scoring | Implemented in code — 0005, gaming mode, public URL ingestion, analytics sync; live migration/provider verification pending |
+| Phase 15 | Auth hardening: provider errors, email redirects, error boundary, forgot password, resend, rate limits | **Not Yet Implemented** — planned |
+| Phase 16 | Multi-device connection sync: QR code transfer + encrypted backup file import/export | **Not Yet Implemented** — planned |
 
 ---
 
@@ -116,3 +118,24 @@ This roadmap tracks the milestones, technical deliverables, and honest verificat
 - [x] Live README badges (CI, stars, forks, issues, last commit) read straight from GitHub
 - [x] `demo-video.yml`: Playwright records the real Setup Assistant and publishes the MP4 + poster to `demo-latest`
 - [x] APK/keep-alive workflows accept `VITE_SUPABASE_*` or legacy `SUPABASE_*` secret names
+
+### 6. Phase 15 — Auth Hardening (Planned)
+- [ ] Google/GitHub provider error translation: actionable messages (enable provider, add redirect URLs)
+- [ ] Guest sign-in error: explain how to enable Anonymous sign-ins in Supabase
+- [ ] Email signup: explicit `emailRedirectTo` (`clipverse://auth-callback` native, `window.location.origin` web)
+- [ ] Global React error boundary: friendly fallback, "Try again", "Return to sign in", version/commit display
+- [ ] Forgot password flow: email input → `resetPasswordForEmail` → recovery screen → `updateUser({password})` (min 8 chars)
+- [ ] Resend confirmation email: 60s cooldown, generic success, "already confirmed" handling
+- [ ] Auth email rate limit: Edge Function `auth-email-guard` + migration `0006_auth_email_rate_limits.sql` (10/rolling 24h, SHA-256 hash)
+- [ ] Android APK signing fix: stable debug keystore from GitHub Secrets, `versionCode` bump
+- [ ] Versioned APK filenames: confirm `CLIPVERSE-debug-v${VERSION}.apk` / `release-v${VERSION}.apk`
+- [ ] Update checker rewrite: match `CLIPVERSE-debug-v*.apk`, extract version, pick newest semver, legacy fallback
+- [ ] Login UI polish: clear Google/GitHub/guest/email/signup/forgot/resend, actionable errors, no raw JSON
+- [ ] Documentation updates: README, PHONE_SETUP, SUPABASE_FREE_PLAN_SETUP, ARCHITECTURE, ROADMAP, CHANGELOG, .env.example
+
+### 7. Phase 16 — Multi-Device Connection Sync (Planned)
+- [ ] **QR code transfer**: Export connection config (Supabase URL + anon key) as QR from Settings → Account; scan on new device to auto-fill Setup
+- [ ] **Encrypted backup file**: Export `clipverse-config.json` (AES-256-GCM encrypted with user passphrase) containing provider + Supabase credentials; import on new device
+- [ ] **Security**: No central registry; credentials never leave user control; local-only encryption; passphrase never stored
+- [ ] **UX**: Settings → Account → "Transfer to another device" → shows QR + offers encrypted file download
+- [ ] **Compatibility**: Works with Google, GitHub, email, and guest (guest: warn non-recoverable)
