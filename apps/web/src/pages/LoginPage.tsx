@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, AlertCircle, CheckCircle, ArrowRight, Github, UserRound, X, Mail, Lock, ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Logo } from '../components/brand/Logo';
-import { supabase } from '../lib/supabase';
+import { supabase, getSupabaseConfig } from '../lib/supabase';
 import { NATIVE_AUTH_URL } from '../lib/oauth';
 
 type Mode = 'signin' | 'signup' | 'forgot-password' | 'reset-password';
@@ -86,6 +86,54 @@ export function LoginPage() {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   }
 
+  /** Call the auth-email-guard Edge Function to check/increment the rate limit. */
+  async function checkEmailRateLimit(email: string, emailType: string): Promise<{ allowed: boolean; remaining: number; retryAfterSeconds: number; error?: string }> {
+    const config = getSupabaseConfig();
+    if (!config.isConfigured) {
+      return { allowed: true, remaining: 10, retryAfterSeconds: 0 }; // skip guard if not configured
+    }
+
+    try {
+      const response = await fetch(`${config.url}/functions/v1/auth-email-guard`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.anonKey}`,
+        },
+        body: JSON.stringify({ email, email_type: emailType }),
+      });
+
+      const data = await response.json();
+
+      if (response.status === 429) {
+        return {
+          allowed: false,
+          remaining: data.remaining ?? 0,
+          retryAfterSeconds: data.retry_after_seconds ?? 0,
+          error: data.error ?? 'You have reached the daily authentication email limit. Try again tomorrow.',
+        };
+      }
+
+      if (!response.ok) {
+        return {
+          allowed: false,
+          remaining: 0,
+          retryAfterSeconds: 0,
+          error: data.error ?? 'Could not process request.',
+        };
+      }
+
+      return {
+        allowed: data.allowed ?? true,
+        remaining: data.remaining ?? 10,
+        retryAfterSeconds: data.retry_after_seconds ?? 0,
+      };
+    } catch {
+      // If the Edge Function is unreachable, fail open but log safely
+      return { allowed: true, remaining: 10, retryAfterSeconds: 0 };
+    }
+  }
+
   async function handleForgotPassword() {
     clearErrors();
 
@@ -95,6 +143,13 @@ export function LoginPage() {
     }
     if (!isValidEmail(email)) {
       setError('Please enter a valid email address.');
+      return;
+    }
+
+    // Check auth email rate limit before sending
+    const rateLimit = await checkEmailRateLimit(email, 'password_reset');
+    if (!rateLimit.allowed) {
+      setError(rateLimit.error ?? 'You have reached the daily authentication email limit. Try again tomorrow.');
       return;
     }
 
@@ -127,6 +182,13 @@ export function LoginPage() {
     }
     if (!isValidEmail(resendEmail)) {
       setError('Please enter a valid email address.');
+      return;
+    }
+
+    // Check auth email rate limit before sending
+    const rateLimit = await checkEmailRateLimit(resendEmail, 'email_confirmation_resend');
+    if (!rateLimit.allowed) {
+      setError(rateLimit.error ?? 'You have reached the daily authentication email limit. Try again tomorrow.');
       return;
     }
 
