@@ -17,7 +17,6 @@ const LAST_CHECK_KEY = 'cv_update_last_check';
 const DISMISSED_KEY = 'cv_update_dismissed';
 
 export const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0';
-export const APK_ASSET = `CLIPVERSE-debug-v${APP_VERSION}.apk`;
 export const BUILD_COMMIT = typeof __BUILD_COMMIT__ !== 'undefined' ? __BUILD_COMMIT__ : 'dev';
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ !== 'undefined' ? __BUILD_NUMBER__ : '';
 export const BUILD_TIME = typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : '';
@@ -130,7 +129,7 @@ export async function fetchLatestRelease(signal?: AbortSignal): Promise<CheckRes
     }
 
     const payload = (await response.json()) as GitHubRelease;
-    const release = parseRelease(payload, APK_ASSET);
+    const release = parseRelease(payload);
     return {
       release,
       updateAvailable: isUpdateAvailable(CURRENT_BUILD, release),
