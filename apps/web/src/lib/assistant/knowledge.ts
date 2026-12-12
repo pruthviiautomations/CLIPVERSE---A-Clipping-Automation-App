@@ -100,6 +100,97 @@ export const KNOWLEDGE: KnowledgeAnswer[] = [
     },
   },
   {
+    id: 'enable-google',
+    title: 'Enable Google sign-in',
+    keywords: [
+      'google', 'google sign-in', 'google login', 'sign in with google',
+      'continue with google', 'google oauth', 'google provider', 'unsupported provider',
+      'provider is not enabled', 'google not working',
+    ],
+    summary:
+      'Google must be enabled in Supabase before the "Continue with Google" button works. Google also requires the OAuth callback URL to be in your redirect allow-list.',
+    steps: [
+      'Google Cloud Console → APIs & Services → OAuth consent screen → set to External.',
+      'Credentials → Create credentials → OAuth client ID → Web application.',
+      'Authorized redirect URI: https://<your-project-ref>.supabase.co/auth/v1/callback',
+      'Supabase dashboard → Authentication → Providers → Google: paste Client ID and secret, enable, save.',
+      'Supabase dashboard → Authentication → URL Configuration → add redirect URLs:',
+      '  • clipverse://auth-callback (Android APK)',
+      '  • http://localhost:3000 (local web development)',
+      '  • https://<your-production-domain> (production)',
+    ],
+    links: [{ label: 'Supabase providers', url: 'https://supabase.com/dashboard/project/_/auth/providers' }],
+  },
+  {
+    id: 'enable-github',
+    title: 'Enable GitHub sign-in',
+    keywords: [
+      'github', 'github sign-in', 'github login', 'sign in with github',
+      'continue with github', 'github oauth', 'github provider',
+    ],
+    summary:
+      'GitHub must be enabled in Supabase before the "Continue with GitHub" button works. GitHub also requires the OAuth callback URL in your redirect allow-list.',
+    steps: [
+      'GitHub → Settings → Developer settings → OAuth Apps → New OAuth App.',
+      'Authorization callback URL: https://<your-project-ref>.supabase.co/auth/v1/callback',
+      'Supabase dashboard → Authentication → Providers → GitHub: paste Client ID and secret, enable, save.',
+      'Supabase dashboard → Authentication → URL Configuration → add redirect URLs:',
+      '  • clipverse://auth-callback (Android APK)',
+      '  • http://localhost:3000 (local web development)',
+      '  • https://<your-production-domain> (production)',
+    ],
+    links: [{ label: 'Supabase providers', url: 'https://supabase.com/dashboard/project/_/auth/providers' }],
+  },
+  {
+    id: 'enable-anonymous',
+    title: 'Enable guest (anonymous) sign-in',
+    keywords: [
+      'guest', 'guest sign-in', 'anonymous', 'continue as guest', 'anonymous sign-in',
+      'guest disabled', 'anonymous sign-ins are disabled', 'guest sign-in is disabled',
+    ],
+    summary:
+      'Guest accounts are anonymous Supabase users stored on the current device/session. They cannot be recovered after sign-out unless the user links an identity. Anonymous sign-ins must be enabled in every customer-owned Supabase project.',
+    steps: [
+      'Supabase dashboard → Authentication → Sign In / Providers.',
+      'Enable "Anonymous sign-ins" and Save.',
+      'No email or password is involved — a guest is a real account scoped by Row Level Security.',
+      'Warning: signing out as a guest is irreversible unless an email identity is linked.',
+    ],
+  },
+  {
+    id: 'redirect-urls',
+    title: 'Configure redirect URLs for OAuth',
+    keywords: [
+      'redirect url', 'redirect urls', 'callback url', 'oauth callback', 'url configuration',
+      'clipverse://auth-callback', 'localhost:3000', 'redirect not allowed', 'invalid redirect uri',
+    ],
+    summary:
+      'The app uses clipverse://auth-callback as its custom scheme on Android. It must be listed in Supabase → Authentication → URL Configuration along with your web origins.',
+    steps: [
+      'Supabase dashboard → Authentication → URL Configuration → Redirect URLs.',
+      'Add every URL the app can run on:',
+      '  • clipverse://auth-callback — Android APK deep link',
+      '  • http://localhost:3000 — local web development',
+      '  • https://<your-production-domain> — hosted web build',
+      'Google refuses OAuth inside embedded WebViews, so Android always opens the system browser and returns through this deep link.',
+    ],
+  },
+  {
+    id: 'email-rate-limit',
+    title: 'Authentication email daily limit',
+    keywords: [
+      'email limit', 'daily limit', 'rate limit', 'authentication email', 'password reset limit',
+      'confirmation email limit', 'too many emails', 'email limit reached',
+    ],
+    summary:
+      'CLIPVERSE limits authentication emails to 10 requests per recipient per rolling 24-hour period. This covers password reset, email confirmation, and resend confirmation. The limit uses a SHA-256 hash of the email — the raw address is never stored.',
+    steps: [
+      'If you hit the limit: "You have reached the daily authentication email limit. Try again tomorrow."',
+      'The limit resets after the rolling 24-hour window expires.',
+      'Important: Supabase’s built-in confirmation email is sent internally, so this guard protects CLIPVERSE-initiated requests only. A strict provider-wide limit would require replacing Supabase’s built-in email delivery with custom SMTP — not done unless explicitly requested.',
+    ],
+  },
+  {
     id: 'public-signup',
     title: 'Enable public signup',
     keywords: [
