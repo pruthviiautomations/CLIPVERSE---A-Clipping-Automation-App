@@ -5,6 +5,7 @@ import { describeAuthError } from '../lib/authErrors';
 import {
   installNativeAuthListener,
   isNativeShell,
+  NATIVE_AUTH_URL,
   startOAuth,
   type SocialProvider,
 } from '../lib/oauth';
@@ -162,11 +163,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signUp(email: string, password: string, displayName?: string) {
+    const redirectTo = isNativeShell() ? NATIVE_AUTH_URL : window.location.origin;
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: displayName ? { display_name: displayName } : undefined,
+        emailRedirectTo: redirectTo,
       },
     });
 
