@@ -117,15 +117,22 @@ jobs:
           STORE_PASS: ${{ secrets.ANDROID_DEBUG_STORE_PASSWORD }}
         run: |
           if [ -z "$KEYSTORE_B64" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ] || [ -z "$STORE_PASS" ]; then
-            echo "WARNING: Missing Android debug signing secrets. Falling back to ephemeral debug key — APK updates will require uninstall."
+            echo "WARNING: Missing Android debug signing secrets. Falling back to ephemeral debug key."
             echo "ANDROID_DEBUG_KEYSTORE_PATH=" >> "$GITHUB_ENV"
             exit 0
           fi
-          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
+          # Use printf (not echo) to avoid adding a trailing newline that corrupts base64 decode
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
+          KEYSTORE_SIZE=$(stat -c%s "$RUNNER_TEMP/debug.keystore" 2>/dev/null || echo 0)
+          if [ "$KEYSTORE_SIZE" -lt 100 ]; then
+            echo "ERROR: Decoded keystore is too small ($KEYSTORE_SIZE bytes). Check ANDROID_DEBUG_KEYSTORE_BASE64 secret for whitespace."
+            exit 1
+          fi
           echo "ANDROID_DEBUG_KEYSTORE_PATH=$RUNNER_TEMP/debug.keystore" >> "$GITHUB_ENV"
           echo "ANDROID_DEBUG_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
           echo "ANDROID_DEBUG_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
           echo "ANDROID_DEBUG_STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "Decoded keystore size: $KEYSTORE_SIZE bytes"
 
       - name: Build Debug APK with Gradle
         working-directory: apps/web/android
