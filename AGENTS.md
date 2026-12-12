@@ -118,6 +118,25 @@ Documentation is a first-class deliverable. Whenever code, APIs, architecture, o
 - `CHANGELOG.md`: Chronological record of additions, fixes, and breaking changes.
 - `.env.example`: Keep environment variable examples up to date whenever new config keys are added.
 
+### 7.1 README Feature Sync Rule (Mandatory)
+
+**Every time a new user-facing feature, tool, screen, integration, or capability is added and merged to `main` (via `develop` → PR → merge), the `README.md` must be updated in the same commit or PR to reflect it.**
+
+Specifically:
+
+1. **Features list** (`## ⚡ Key Features` section): Add a bullet describing the new capability in user language.
+2. **Tech stack table** (`## 🛠️ Technology Stack`): Add new dependencies, services, or platforms if relevant.
+3. **Architecture diagram/description** (`## 🏗️ System Architecture`): Update if the component map changes.
+4. **Screenshots/GIFs/Walkthroughs**: Add or update media links if the feature has a visible UI.
+5. **Getting Started / Setup**: Update if the feature changes prerequisites or setup steps.
+
+**Enforcement:**
+- CI check (future): `README.md` must be modified in any PR that adds `feat:` or `feat(*)` commits.
+- Code review gate: Reviewers must verify `README.md` reflects the change before approval.
+- No feature is "done" until the user can read about it in the README.
+
+**Rationale:** The README is the single source of truth for what CLIPVERSE *does*. If it's not in the README, it doesn't exist for users, stakeholders, or future agents.
+
 ---
 
 ## 8. Standard Development Workflow
