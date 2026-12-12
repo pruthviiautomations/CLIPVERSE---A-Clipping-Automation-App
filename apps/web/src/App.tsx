@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { UpdateProvider } from './contexts/UpdateContext';
 import { UpdateBanner } from './components/UpdateBanner';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { initCapacitorPlugins, subscribeNetworkStatus } from './lib/capacitor';
 import { AppShell } from './components/layout/AppShell';
 import { SetupAssistant } from './components/SetupAssistant';
@@ -35,7 +36,9 @@ function AppRoutes() {
   }, []);
 
   useEffect(() => {
-    initCapacitorPlugins(user?.id);
+    initCapacitorPlugins(user?.id).catch(() => {
+      // Capacitor plugin init failures must not crash the app.
+    });
   }, [user?.id]);
 
   const offlineBanner = !isOnline ? (
@@ -102,35 +105,37 @@ function AppRoutes() {
   }
 
   return (
-    <NotificationProvider>
-      <div className="flex flex-col h-full">
-        {offlineBanner}
-        <div className="flex-1 min-h-0">
-          <AppShell>
-        <Routes>
-          <Route path="/" element={<Navigate to="/overview" replace />} />
-          <Route path="/overview" element={<OverviewPage />} />
-          <Route path="/discover" element={<DiscoverPage />} />
-          <Route path="/sources" element={<SourcesPage />} />
-          <Route path="/jobs" element={<ClippingJobsPage />} />
-          <Route path="/clips" element={<ClipsLibraryPage />} />
-          <Route path="/publishing" element={<PublishingPage />} />
-          <Route path="/social-accounts" element={<SocialAccountsPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
-          <Route path="/ai-intelligence" element={<AIIntelligencePage />} />
-          <Route path="/engines" element={<ClippingEnginesPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          {profile?.role === 'admin' && (
-            <Route path="/users" element={<UserManagementPage />} />
-          )}
-          <Route path="/connections" element={<ConnectionsPage />} />
-          <Route path="*" element={<Navigate to="/overview" replace />} />
-          </Routes>
-          </AppShell>
+    <ErrorBoundary>
+      <NotificationProvider>
+        <div className="flex flex-col h-full">
+          {offlineBanner}
+          <div className="flex-1 min-h-0">
+            <AppShell>
+          <Routes>
+            <Route path="/" element={<Navigate to="/overview" replace />} />
+            <Route path="/overview" element={<OverviewPage />} />
+            <Route path="/discover" element={<DiscoverPage />} />
+            <Route path="/sources" element={<SourcesPage />} />
+            <Route path="/jobs" element={<ClippingJobsPage />} />
+            <Route path="/clips" element={<ClipsLibraryPage />} />
+            <Route path="/publishing" element={<PublishingPage />} />
+            <Route path="/social-accounts" element={<SocialAccountsPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/ai-intelligence" element={<AIIntelligencePage />} />
+            <Route path="/engines" element={<ClippingEnginesPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            {profile?.role === 'admin' && (
+              <Route path="/users" element={<UserManagementPage />} />
+            )}
+            <Route path="/connections" element={<ConnectionsPage />} />
+            <Route path="*" element={<Navigate to="/overview" replace />} />
+            </Routes>
+            </AppShell>
+          </div>
         </div>
-      </div>
-    </NotificationProvider>
+      </NotificationProvider>
+    </ErrorBoundary>
   );
 }
 
